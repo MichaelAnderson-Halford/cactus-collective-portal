@@ -1,9 +1,7 @@
 'use server'
 
 import sql from './db'
-import { auth, currentUser } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
-import { ADMIN_EMAILS } from './auth'
 
 // ── Roadmap ────────────────────────────────────────────────────────────────
 
