@@ -9,8 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@clerk/nextjs": "latest",
-    "@neondatabase/serverless": "^0.10.0",
+"@neondatabase/serverless": "^0.10.0",
     "next": "14.2.25",
     "react": "^18",
     "react-dom": "^18"
