@@ -183,9 +183,15 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks }: {
                   </div>
                 )}
               </div>
-              <div style={{position:'relative', width:'100%', maxWidth:480}}>
-                <img src="/img/clients/gemma-harper.png" alt="Gemma Harper" style={{width:'100%',borderRadius:'220px 220px 22px 22px',display:'block'}} />
-              </div>
+              {heroPhoto && (
+                <div className="arch photo pop">
+                  <div className="ring" aria-hidden="true" />
+                  <img id="h-photo" src={heroPhoto} alt={d.hero?.photoAlt || d.client?.name || ''} />
+                  {heroCutout && <img className="fg" src={heroCutout} alt="" aria-hidden="true" />}
+                  <span className="sticker a">Built for you</span>
+                  <span className="sticker b">Ready to grow</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
