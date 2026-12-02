@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { headers } from 'next/headers'
 import sql from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
@@ -6,6 +7,7 @@ export const dynamic = 'force-dynamic'
 export default async function RoadmapPage({ params }: { params: { slug: string } }) {
   const { slug } = params
 
+  headers() // force no caching
   const roadmapRows = await sql`SELECT data FROM roadmaps WHERE client_slug = ${slug}`
   if (!roadmapRows[0]) notFound()
 
