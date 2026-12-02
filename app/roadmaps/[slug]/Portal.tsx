@@ -184,9 +184,9 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks }: {
                 )}
               </div>
               {heroPhoto && (
-                <div className="arch photo pop">
+                <div className="arch photo pop" style={{minHeight: 320}}>
                   <div className="ring" aria-hidden="true" />
-                  <img id="h-photo" src={heroPhoto} alt={d.hero?.photoAlt || d.client?.name || ''} />
+                  <img id="h-photo" src={heroPhoto} alt={d.hero?.photoAlt || d.client?.name || ''} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',borderRadius:'220px 220px 22px 22px'}} />
                   {heroCutout && <img className="fg" src={heroCutout} alt="" aria-hidden="true" />}
                   <span className="sticker a">Built for you</span>
                   <span className="sticker b">Ready to grow</span>
