@@ -26,6 +26,7 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   const data = roadmapRows[0].data
   const tasks = await sql`SELECT * FROM roadmap_tasks WHERE client_slug = ${slug} ORDER BY due ASC`
   const checkins = await sql`SELECT * FROM checkins WHERE client_slug = ${slug} ORDER BY created_at DESC LIMIT 10`
+  const socialTicks = await sql`SELECT item_type, item_id, done FROM social_ticks WHERE client_slug = ${slug}`
 
   // Strip internal fields from social before passing to client
   if (data.social?.weeks) {
@@ -38,5 +39,5 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   // Dynamically import Portal (client component)
   const { default: Portal } = await import('./Portal')
 
-  return <Portal data={data} tasks={tasks} checkins={checkins} slug={slug} isAdmin={admin} />
+  return <Portal data={data} tasks={tasks} checkins={checkins} slug={slug} socialTicks={socialTicks} />
 }
