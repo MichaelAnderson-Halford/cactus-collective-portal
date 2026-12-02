@@ -18,12 +18,22 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   const checkins = await sql`SELECT * FROM checkins WHERE client_slug = ${slug} ORDER BY created_at DESC LIMIT 10`
   const socialTicks = await sql`SELECT item_type, item_id, done FROM social_ticks WHERE client_slug = ${slug}`
 
+  // Strip heavy fields to keep data under Next.js serialization limits
   if (data.social?.weeks) {
     data.social.weeks = data.social.weeks.map((w: any) => {
       const { proofBank, research, ...clean } = w
       return clean
     })
   }
+  // Strip reel bank scaffold (very large) - keep just the summary fields
+  if (data.social?.reelBank) {
+    data.social.reelBank = data.social.reelBank.map((m: any) => ({
+      ...m,
+      reels: (m.reels || []).map(({ scaffold, shots, needs, ...r }: any) => r)
+    }))
+  }
+  // Strip social strategy proofBank
+  if (data.social?.strategy?.proofBank) delete data.social.strategy.proofBank
 
   const { default: Portal } = await import('./Portal')
 
