@@ -41,9 +41,7 @@ export default async function AdminPage() {
         <div style={{ display: 'grid', gap: 12 }}>
           {clients.map((c: any) => (
             <a key={c.slug} href={`/roadmaps/${c.slug}`}
-              style={{ background: '#fff', borderRadius: 12, padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', textDecoration: 'none', color: 'inherit', border: '2px solid transparent', transition: 'border-color .15s' }}
-              onMouseEnter={e => (e.currentTarget.style.borderColor = '#a2c202')}
-              onMouseLeave={e => (e.currentTarget.style.borderColor = 'transparent')}
+              style={{ background: '#fff', borderRadius: 12, padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', textDecoration: 'none', color: 'inherit', border: '2px solid #e8ebe4' }}
             >
               <div>
                 <div style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 18, textTransform: 'uppercase' }}>{c.name}</div>
