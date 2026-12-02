@@ -185,7 +185,7 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks }: {
               </div>
               {heroPhoto && (
                 <div style={{position:'relative', width:'100%', maxWidth:480}}>
-                  <img src={heroPhoto} alt={d.hero?.photoAlt || d.client?.name || ''} style={{width:'100%',borderRadius:'220px 220px 22px 22px',display:'block'}} />
+                  <img src="/img/clients/gemma-harper.png" alt="Gemma Harper" style={{width:'100%',borderRadius:'220px 220px 22px 22px',display:'block'}} />
                 </div>
               )}
             </div>
