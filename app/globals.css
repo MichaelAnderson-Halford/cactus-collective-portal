@@ -65,7 +65,7 @@ p{margin:0 0 1em;max-width:64ch}
 
 /* nav */
 .nav{position:sticky;top:0;z-index:30;background:var(--forest);color:var(--sand);display:flex;align-items:center;gap:18px;padding:8px max(5vw,18px);border-bottom:1px solid rgba(244,239,229,.12)}
-.nav img{height:40px;width:auto}
+.nav img{height:56px;width:auto}
 .nav .links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .nav .links a{flex:none;color:var(--sand);text-decoration:none;font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:12px 12px;border-radius:8px;opacity:.78;display:inline-flex;align-items:center;gap:7px}
 .nav .links a:hover,.nav .links a.on{opacity:1;background:rgba(244,239,229,.1)}

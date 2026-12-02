@@ -184,7 +184,7 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks }: {
                 )}
               </div>
               {heroPhoto && (
-                <div style={{position: "relative"}}><div style={{borderRadius: "20px", overflow: "hidden"}}>
+                <div className="arch pop" style={{position: "relative"}}><div style={{borderRadius: "20px", overflow: "hidden"}}>
                   <img id="h-photo" src={heroPhoto} alt={d.hero?.photoAlt || d.client?.name || ''} />
                   {heroCutout && <img className="fg" src={heroCutout} alt="" aria-hidden="true" />}</div>
                   <span className="sticker a">Built for you</span>
