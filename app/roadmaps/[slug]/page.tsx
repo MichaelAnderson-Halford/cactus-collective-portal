@@ -39,5 +39,5 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   // Dynamically import Portal (client component)
   const { default: Portal } = await import('./Portal')
 
-  return <Portal data={data} tasks={tasks} checkins={checkins} slug={slug} socialTicks={socialTicks} />
+  return <Portal data={data} tasks={tasks as any} checkins={checkins as any} slug={slug} socialTicks={socialTicks as any} />
 }
