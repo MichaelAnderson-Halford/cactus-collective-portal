@@ -8,7 +8,7 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
   const [busy, setBusy] = useState(false)
 
   const errors: Record<string, string> = {
-    invalid: 'That link isn't valid.',
+    invalid: "That link isn't valid.",
     used: 'That link has already been used. Request a new one.',
     expired: 'That link has expired. Request a new one.',
     server: 'Something went wrong. Try again.',
