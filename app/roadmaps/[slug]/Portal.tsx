@@ -225,9 +225,9 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks }: {
 
       {/* ─── HOME ─── */}
       <div className={`view ${tab === 'home' ? 'on' : ''}`}>
-        <div className="band forest">
+        <div className="band forest" style={{ paddingTop: 'clamp(28px,4vw,44px)', paddingBottom: 'clamp(28px,4vw,44px)' }}>
           <div className="wrap">
-            <div className="hero">
+            <div className="hero" style={{ alignItems: 'flex-start', gap: 'clamp(20px,3vw,40px)' }}>
               <div style={{ flex: 1 }}>
                 {/* Date range, quarter, days remaining */}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 20 }}>
@@ -290,13 +290,13 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks }: {
                 </div>
               </div>
 
-              {/* Hero photo — full image, no arch clip */}
+              {/* Hero photo — full image, natural proportions */}
               {heroPhoto && (
-                <div style={{ flexShrink: 0, width: 'clamp(140px,20vw,220px)' }}>
+                <div style={{ flexShrink: 0, width: 'clamp(120px,16vw,200px)' }}>
                   <img
                     src={heroPhoto}
                     alt={d.hero?.photoAlt || d.client?.name || ''}
-                    style={{ width: '100%', borderRadius: 20, display: 'block', objectFit: 'cover', aspectRatio: '3/4' }}
+                    style={{ width: '100%', height: 'auto', borderRadius: 16, display: 'block' }}
                   />
                 </div>
               )}
