@@ -4,7 +4,11 @@ import sql from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 
 export async function toggleTaskStatus(slug: string, taskId: string, status: string) {
-  await sql`UPDATE roadmap_tasks SET status = ${status} WHERE id = ${taskId} AND client_slug = ${slug}`
+  // Try client_tasks first (new format), fall back to roadmap_tasks
+  const updated = await sql`UPDATE client_tasks SET status = ${status} WHERE task_id = ${taskId} AND client_slug = ${slug} RETURNING task_id`
+  if (!updated.length) {
+    await sql`UPDATE roadmap_tasks SET status = ${status} WHERE id = ${taskId} AND client_slug = ${slug}`
+  }
   revalidatePath(`/roadmaps/${slug}`)
 }
 
