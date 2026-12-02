@@ -18,24 +18,46 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   const checkins = await sql`SELECT * FROM checkins WHERE client_slug = ${slug} ORDER BY created_at DESC LIMIT 10`
   const socialTicks = await sql`SELECT item_type, item_id, done FROM social_ticks WHERE client_slug = ${slug}`
 
-  // Strip heavy fields to keep data under Next.js serialization limits
-  if (data.social?.weeks) {
-    data.social.weeks = data.social.weeks.map((w: any) => {
-      const { proofBank, research, ...clean } = w
-      return clean
-    })
+  // Build a lean data object — only pass what Portal actually uses
+  // This avoids Next.js prop serialization issues with very large JSONB
+  const portalData = {
+    programme: data.programme,
+    client: data.client,
+    period: data.period,
+    meta: data.meta,
+    theme: data.theme,
+    hero: data.hero,
+    northStar: data.northStar,
+    note: data.note,
+    why: data.why,
+    now: data.now,
+    then: data.then,
+    datesIntro: data.datesIntro,
+    keyDates: data.keyDates,
+    numbersIntro: data.numbersIntro,
+    numbers: data.numbers,
+    pace: data.pace,
+    paceNote: data.paceNote,
+    rhythm: data.rhythm,
+    projectsIntro: data.projectsIntro,
+    projects: data.projects,
+    visibility: data.visibility,
+    cadence: data.cadence,
+    closing: data.closing,
+    dashboard: data.dashboard,
+    metrics: data.metrics,
+    social: {
+      method: data.social?.method,
+      strategy: data.social?.strategy ? (({ proofBank, research, ...s }: any) => s)(data.social.strategy) : null,
+      weeks: (data.social?.weeks || []).map(({ proofBank, research, ...w }: any) => w),
+      reelBank: (data.social?.reelBank || []).map((m: any) => ({
+        ...m,
+        reels: (m.reels || []).map(({ scaffold, shots, needs, ...r }: any) => r)
+      })),
+    },
   }
-  // Strip reel bank scaffold (very large) - keep just the summary fields
-  if (data.social?.reelBank) {
-    data.social.reelBank = data.social.reelBank.map((m: any) => ({
-      ...m,
-      reels: (m.reels || []).map(({ scaffold, shots, needs, ...r }: any) => r)
-    }))
-  }
-  // Strip social strategy proofBank
-  if (data.social?.strategy?.proofBank) delete data.social.strategy.proofBank
 
   const { default: Portal } = await import('./Portal')
 
-  return <Portal data={data} tasks={tasks as any} checkins={checkins as any} slug={slug} socialTicks={socialTicks as any} />
+  return <Portal data={portalData} tasks={tasks as any} checkins={checkins as any} slug={slug} socialTicks={socialTicks as any} />
 }
