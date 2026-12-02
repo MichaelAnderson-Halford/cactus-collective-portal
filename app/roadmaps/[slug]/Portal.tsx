@@ -484,6 +484,7 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks }: {
             </div>
           </div>
           <div className="bar" style={{ height: 10 }}><span style={{ width: `${pct}%` }} /></div>
+          {taskList[0] && <pre style={{fontSize:10,background:'#eee',padding:8,borderRadius:6,overflow:'auto'}}>{JSON.stringify({project:taskList[0].project,projectType:typeof taskList[0].project,id:taskList[0].id,due:taskList[0].due,week:taskList[0].week},null,2)}</pre>}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 16, alignItems: 'start' }}>
             {projects.map((p: any, colIdx: number) => {
               const projNum = colIdx + 1
