@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import sql from '@/lib/db'
 
+export const dynamic = 'force-dynamic'
+
 export default async function RoadmapPage({ params }: { params: { slug: string } }) {
   const { slug } = params
 
