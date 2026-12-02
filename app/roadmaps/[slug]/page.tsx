@@ -8,7 +8,7 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   if (!roadmapRows[0]) notFound()
 
   const data = roadmapRows[0].data
-  const tasks = await sql`SELECT * FROM roadmap_tasks WHERE client_slug = ${slug} ORDER BY due ASC`
+  const tasks = await sql`SELECT *, due::text as due FROM roadmap_tasks WHERE client_slug = ${slug} ORDER BY due ASC`
   const checkins = await sql`SELECT * FROM checkins WHERE client_slug = ${slug} ORDER BY created_at DESC LIMIT 10`
   const socialTicks = await sql`SELECT item_type, item_id, done FROM social_ticks WHERE client_slug = ${slug}`
 
