@@ -9,7 +9,8 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   const roadmapRows = await sql`SELECT data FROM roadmaps WHERE client_slug = ${slug}`
   if (!roadmapRows[0]) notFound()
 
-  const data = roadmapRows[0].data
+  const rawData = roadmapRows[0].data
+  const data = typeof rawData === 'string' ? JSON.parse(rawData) : rawData
   // Try client_tasks first (new format), fall back to roadmap_tasks
   const clientTaskRows = await sql`SELECT task_id as id, client_slug, project, owner, type, title, detail, week_start::text as week, due_date::text as due, milestone, source, released, status FROM client_tasks WHERE client_slug = ${slug} ORDER BY due_date ASC`.catch(() => [])
   const tasks = clientTaskRows.length > 0
