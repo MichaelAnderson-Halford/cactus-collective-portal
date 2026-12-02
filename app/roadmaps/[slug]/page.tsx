@@ -24,7 +24,6 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   // Build a lean data object — only pass what Portal actually uses
   // This avoids Next.js prop serialization issues with very large JSONB
   const portalData = {
-    _debug: { dataKeys: Object.keys(data||{}).slice(0,15), projectsLen: (data.projects||[]).length, projectsType: typeof data.projects },
     programme: data.programme,
     client: data.client,
     period: data.period,
