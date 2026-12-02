@@ -290,15 +290,13 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks }: {
                 </div>
               </div>
 
-              {/* Hero photo — full image in fixed box, no arch crop */}
+              {/* Hero photo — natural proportions, fixed height */}
               {heroPhoto && (
-                <div style={{ flexShrink: 0, width: 'clamp(130px,16vw,190px)', height: 'clamp(130px,16vw,190px)', borderRadius: 16, overflow: 'hidden', background: 'rgba(0,0,0,0.15)' }}>
-                  <img
-                    src={heroPhoto}
-                    alt={d.hero?.photoAlt || d.client?.name || ''}
-                    style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center top', display: 'block' }}
-                  />
-                </div>
+                <img
+                  src={heroPhoto}
+                  alt={d.hero?.photoAlt || d.client?.name || ''}
+                  style={{ height: 'clamp(140px,20vh,220px)', width: 'auto', borderRadius: 16, display: 'block', flexShrink: 0 }}
+                />
               )}
             </div>
           </div>
