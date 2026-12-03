@@ -288,7 +288,7 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks, isAdm
                     id="h-photo"
                     src={heroPhoto}
                     alt={d.hero?.photoAlt || d.client?.name || ''}
-                    style={{ height: 'clamp(280px,36vw,460px)', width: 'auto', borderRadius: 16, display: 'block' }}
+                    style={{ height: 'clamp(280px,36vw,460px)', width: 'auto', borderRadius: 16, display: 'block', alignSelf: 'flex-start' }}
                   />
                 </div>
               )}
