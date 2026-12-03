@@ -111,7 +111,8 @@ export default function SocialTab({
 
   const monthWeeks  = weeks.filter(w => w.week.slice(0, 7) === selMonth)
   const monthReels  = reelBank.find(r => r.month === selMonth)
-  const [stratOpen, setStratOpen] = useState(false)
+  const [expandedWeeks, setExpandedWeeks] = useState<Set<string>>(new Set())
+  function toggleWeek(wk: string) { setExpandedWeeks(prev => { const s = new Set(prev); s.has(wk) ? s.delete(wk) : s.add(wk); return s }) }
 
   function monthCounts(m: string) {
     const mw = weeks.filter(w => w.week.slice(0, 7) === m)
@@ -145,39 +146,29 @@ export default function SocialTab({
 
   return (
     <div style={{ display: 'grid', gap: 32 }}>
-      <div className="box">
-        <div className="boxh" style={{ cursor: 'pointer' }} onClick={() => setStratOpen(o => !o)}>
-          <h3 style={{ margin: 0 }}>Your plan and what social is doing for it</h3>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--f65)', letterSpacing: '0.08em' }}>
-            {stratOpen ? 'COLLAPSE ↑' : 'EXPAND ↓'}
-          </span>
-        </div>
-        {stratOpen && strategy && (
-          <div style={{ display: 'grid', gap: 22, marginTop: 8 }}>
-            {strategy.plan && <p style={{ fontSize: 17, color: 'var(--f80)', margin: 0 }}>{strategy.plan}</p>}
-            <div className="g g-2">
-              {strategy.goal && <div><p className="lab">Goal</p><p style={{ margin: '4px 0 0', fontWeight: 600 }}>{strategy.goal}</p></div>}
-              {strategy.audience && <div><p className="lab">Audience</p><p style={{ margin: '4px 0 0' }}>{strategy.audience}</p></div>}
-              {strategy.voice && <div><p className="lab">Voice</p><p style={{ margin: '4px 0 0' }}>{strategy.voice}</p></div>}
-              {strategy.mechanism && <div><p className="lab">Method</p><p style={{ margin: '4px 0 0', fontWeight: 600 }}>{strategy.mechanism}</p></div>}
-            </div>
-            {strategy.pillars?.length > 0 && (
-              <div>
-                <p className="lab" style={{ marginBottom: 10 }}>Content pillars</p>
-                <div className="pillars">
-                  {strategy.pillars.map((p: any, i: number) => (
-                    <div key={i} className="pillar">
-                      <span className="pn">{String(i + 1).padStart(2, '0')}</span>
-                      <b>{p.name}</b>
-                      <p>{p.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+      {/* Plan — always visible, no toggle, plan summary paragraph removed */}
+      {strategy && (
+        <div className="box">
+          <h3 style={{ margin: '0 0 18px' }}>Your plan and what social does for you</h3>
+          {/* Goal, Audience, Voice — horizontal row */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: strategy.pillars?.length || strategy.mechanism ? 18 : 0 }}>
+            {strategy.goal     && <div style={{ background: 'var(--f10)', borderRadius: 10, padding: '12px 14px' }}><p className="lab" style={{ marginBottom: 4 }}>Goal</p><p style={{ margin: 0, fontWeight: 600, fontSize: 14 }}>{strategy.goal}</p></div>}
+            {strategy.audience && <div style={{ background: 'var(--f10)', borderRadius: 10, padding: '12px 14px' }}><p className="lab" style={{ marginBottom: 4 }}>Audience</p><p style={{ margin: 0, fontSize: 14 }}>{strategy.audience}</p></div>}
+            {strategy.voice    && <div style={{ background: 'var(--f10)', borderRadius: 10, padding: '12px 14px' }}><p className="lab" style={{ marginBottom: 4 }}>Voice</p><p style={{ margin: 0, fontSize: 14 }}>{strategy.voice}</p></div>}
           </div>
-        )}
-      </div>
+          {strategy.mechanism && <div style={{ marginBottom: strategy.pillars?.length ? 16 : 0 }}><p className="lab" style={{ marginBottom: 4 }}>Method</p><p style={{ fontWeight: 600, margin: 0 }}>{strategy.mechanism}</p></div>}
+          {strategy.pillars?.length > 0 && (
+            <div>
+              <p className="lab" style={{ marginBottom: 10 }}>Content pillars</p>
+              <div className="pillars">
+                {strategy.pillars.map((p: any, i: number) => (
+                  <div key={i} className="pillar"><span className="pn">{String(i + 1).padStart(2, '0')}</span><b>{p.name}</b><p>{p.desc}</p></div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div>
         <div className="mtabs">
@@ -213,19 +204,27 @@ export default function SocialTab({
           )
         })()}
 
-        <div style={{ display: 'grid', gap: 28, marginBottom: 40 }}>
+        {/* YOUR STATIC CONTENT PROMPTS */}
+        {monthWeeks.length > 0 && <h2 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 'clamp(17px,2vw,21px)', margin: '0 0 16px' }}>Your Static Content Prompts<span className="dot">.</span></h2>}
+
+        <div style={{ display: 'grid', gap: 10, marginBottom: 40 }}>
           {monthWeeks.map(w => {
             const isThisWeek = w.week >= weekStart && w.week <= weekEnd
             const wPosts  = w.posts.filter(p => !p.rest)
             const wDone   = wPosts.filter(p => isDone('post', `${p.date}-${p.day}`)).length
+            const isExpanded = expandedWeeks.has(w.week)
             return (
-              <div key={w.week}>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 14 }}>
-                  <h3 style={{ margin: 0, fontSize: 'clamp(17px,1.8vw,21px)' }}>Week {weekNo(w)} · {w.dates.label}</h3>
+              <div key={w.week} className="box" style={{ padding: 0, overflow: 'hidden' }}>
+                {/* Week header — click to expand/collapse, starts collapsed */}
+                <button type="button" onClick={() => toggleWeek(w.week)} style={{ width: '100%', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '14px 18px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
+                  <h3 style={{ margin: 0, fontSize: 'clamp(15px,1.6vw,18px)' }}>Week {weekNo(w)} · {w.dates.label}</h3>
                   {isThisWeek && <span className="chip st-agreed">This week</span>}
                   <span className="lab" style={{ marginLeft: 'auto' }}>{wDone} of {wPosts.length} posted</span>
-                </div>
-                {w.focus && <p style={{ fontWeight: 700, fontSize: 17, margin: '0 0 4px' }}>{w.focus}</p>}
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--f65)' }}>{isExpanded ? '↑' : '↓'}</span>
+                </button>
+                {isExpanded && (
+                <div style={{ padding: '0 18px 18px', borderTop: '1px solid var(--f10)' }}>
+                {w.focus && <p style={{ fontWeight: 700, fontSize: 17, margin: '12px 0 4px' }}>{w.focus}</p>}
                 {w.thread && <p style={{ color: 'var(--f80)', margin: '0 0 16px' }}>{w.thread}</p>}
 
                 <div style={{ display: 'grid', gap: 12 }}>
@@ -290,17 +289,19 @@ export default function SocialTab({
                     )
                   })}
                 </div>
+                </div>
+                )}
               </div>
             )
           })}
         </div>
 
+        {/* YOUR REEL CONTENT PROMPTS */}
         {monthReels && monthReels.reels.length > 0 && (
           <div>
             <div className="ph" style={{ marginBottom: 20 }}>
               <div>
-                <p className="lab">This month&apos;s reels</p>
-                <h2 style={{ margin: '4px 0 0' }}>Reel ideas<span className="dot">.</span></h2>
+                <h2 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 'clamp(17px,2vw,21px)', margin: 0 }}>Your Reel Content Prompts<span className="dot">.</span></h2>
               </div>
               <span className="lab">{reelCounts(selMonth).done} of {reelCounts(selMonth).total} filmed</span>
             </div>

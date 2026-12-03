@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
-import { headers } from 'next/headers'
+import { headers, cookies } from 'next/headers'
 import sql from '@/lib/db'
+import { SESSION_COOKIE } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,5 +63,12 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
 
   const { default: Portal } = await import('./Portal')
 
-  return <Portal data={portalData} tasks={tasks as any} checkins={checkins as any} slug={slug} socialTicks={socialTicks as any} />
+  const sessionToken = cookies().get(SESSION_COOKIE)?.value
+  let isAdmin = false
+  if (sessionToken) {
+    const sess = await sql`SELECT email FROM sessions WHERE token = ${sessionToken} AND expires_at > now()`
+    isAdmin = sess.length > 0
+  }
+
+  return <Portal data={portalData} tasks={tasks as any} checkins={checkins as any} slug={slug} socialTicks={socialTicks as any} isAdmin={isAdmin} />
 }
