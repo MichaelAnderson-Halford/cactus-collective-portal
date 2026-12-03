@@ -281,14 +281,14 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks, isAdm
                     onClick={() => setTab('submit')}>Update →</button>
                 </div>
               </div>
-              {/* Hero graphic — show whole image (remove arch clip) */}
+              {/* Hero graphic — show whole image, width-controlled so full image visible */}
               {heroPhoto && (
-                <div style={{ flexShrink: 0 }}>
+                <div style={{ flexShrink: 0, alignSelf: 'flex-start', width: 'clamp(220px,26vw,340px)' }}>
                   <img
                     id="h-photo"
                     src={heroPhoto}
                     alt={d.hero?.photoAlt || d.client?.name || ''}
-                    style={{ height: 'clamp(280px,36vw,460px)', width: 'auto', borderRadius: 16, display: 'block', alignSelf: 'flex-start' }}
+                    style={{ width: '100%', height: 'auto', borderRadius: 16, display: 'block' }}
                   />
                 </div>
               )}
