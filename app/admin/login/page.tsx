@@ -29,37 +29,42 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#183A2B',
       display: 'grid',
       gridTemplateColumns: '1fr 1fr',
     }}>
       {/* Left — brand panel */}
       <div style={{
-        display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-        padding: 'clamp(32px,5vw,64px)',
+        background: '#183A2B',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: 'clamp(40px,6vw,72px)',
       }}>
-        <img src="/img/logo.png" alt="Cactus Collective" style={{ height: 52, display: 'block' }} />
+        <img src="/img/logo.png" alt="Cactus Collective" style={{ height: 36, width: 'auto', display: 'block' }} />
 
         <div>
           <p style={{
-            fontFamily: 'IBM Plex Mono, monospace', fontSize: 11, fontWeight: 700,
-            letterSpacing: '0.12em', textTransform: 'uppercase', color: '#a2c202', marginBottom: 20,
+            fontFamily: 'IBM Plex Mono, monospace',
+            fontSize: 10, fontWeight: 700,
+            letterSpacing: '0.14em', textTransform: 'uppercase',
+            color: '#a2c202', marginBottom: 18,
           }}>
             The Authority Advantage
           </p>
           <h1 style={{
-            fontFamily: 'Archivo Black, sans-serif', fontSize: 'clamp(36px,4.5vw,60px)',
-            lineHeight: 1.05, textTransform: 'uppercase', color: '#f4efe5', margin: '0 0 24px',
+            fontFamily: 'Archivo Black, sans-serif',
+            fontSize: 'clamp(40px,5vw,66px)',
+            lineHeight: 1.0, textTransform: 'uppercase',
+            color: '#f4efe5', margin: '0 0 24px',
           }}>
-            Your client<br />portal.
-            <span style={{ color: '#a2c202' }}>.</span>
+            Your<br />client<br />portal<span style={{ color: '#a2c202' }}>.</span>
           </h1>
-          <p style={{ color: 'rgba(244,239,229,0.55)', fontSize: 16, lineHeight: 1.7, maxWidth: 380, margin: 0 }}>
-            Strategy, roadmaps and weekly check-ins — everything your clients need to stay on track and see their progress.
+          <p style={{ color: 'rgba(244,239,229,0.5)', fontSize: 15, lineHeight: 1.7, maxWidth: 320, margin: 0 }}>
+            Strategy, roadmaps and weekly check‑ins — everything your clients need to stay on track.
           </p>
         </div>
 
-        <p style={{ color: 'rgba(244,239,229,0.3)', fontSize: 12, fontFamily: 'IBM Plex Mono, monospace', margin: 0 }}>
+        <p style={{ color: 'rgba(244,239,229,0.25)', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace', margin: 0, letterSpacing: '0.06em' }}>
           © {new Date().getFullYear()} Cactus Collective
         </p>
       </div>
@@ -67,27 +72,30 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
       {/* Right — login panel */}
       <div style={{
         background: '#f4efe5',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 'clamp(32px,5vw,64px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 'clamp(40px,6vw,72px)',
       }}>
-        <div style={{ width: '100%', maxWidth: 400 }}>
+        <div style={{ width: '100%', maxWidth: 380 }}>
           {sent ? (
             <>
-              <div style={{ width: 56, height: 56, background: '#a2c202', borderRadius: '50%', display: 'grid', placeItems: 'center', marginBottom: 28, fontSize: 24 }}>✓</div>
-              <h2 style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 26, margin: '0 0 12px', textTransform: 'uppercase', color: '#183a2b' }}>
+              <div style={{
+                width: 52, height: 52, background: '#a2c202', borderRadius: '50%',
+                display: 'grid', placeItems: 'center', marginBottom: 24,
+                fontFamily: 'Archivo Black, sans-serif', fontSize: 22, color: '#183a2b',
+              }}>✓</div>
+              <h2 style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 24, margin: '0 0 12px', textTransform: 'uppercase', color: '#183a2b' }}>
                 Check your email
               </h2>
               <p style={{ color: '#46614f', fontSize: 15, margin: 0, lineHeight: 1.6 }}>
-                We&apos;ve sent a login link to <strong>{email}</strong>. It expires in 15 minutes.
+                We&apos;ve sent a login link to <strong>{email}</strong>.<br />It expires in 15 minutes.
               </p>
             </>
           ) : (
             <>
-              <h2 style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 26, margin: '0 0 8px', textTransform: 'uppercase', color: '#183a2b' }}>
-                Team login
-              </h2>
-              <p style={{ color: '#6a7f71', fontSize: 15, margin: '0 0 32px', lineHeight: 1.6 }}>
-                Enter your email and we&apos;ll send you a secure login link. No password needed.
+              <p style={{ color: '#6a7f71', fontSize: 15, margin: '0 0 28px', lineHeight: 1.6 }}>
+                Enter your email address and we&apos;ll send you a secure link to log in. No password needed.
               </p>
 
               {searchParams.error && (
@@ -98,7 +106,7 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
                 </div>
               )}
 
-              <form onSubmit={submit} style={{ display: 'grid', gap: 12 }}>
+              <form onSubmit={submit} style={{ display: 'grid', gap: 10 }}>
                 <input
                   type="email"
                   placeholder="your@email.co.uk"
@@ -108,26 +116,26 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
                   required
                   style={{
                     width: '100%', padding: '14px 16px',
-                    border: '2px solid #e8ebe4', borderRadius: 10, fontSize: 15,
+                    border: '2px solid #d8dbd4', borderRadius: 10, fontSize: 15,
                     boxSizing: 'border-box', outline: 'none', background: '#fff',
-                    fontFamily: 'Instrument Sans, sans-serif',
+                    fontFamily: 'Instrument Sans, sans-serif', color: '#183a2b',
                   }}
                 />
                 <button type="submit" disabled={busy || !email}
                   style={{
                     width: '100%', background: '#183a2b', color: '#a2c202',
                     border: 'none', borderRadius: 10, padding: '15px 0',
-                    fontSize: 15, fontWeight: 700, cursor: busy || !email ? 'not-allowed' : 'pointer',
-                    opacity: busy || !email ? 0.55 : 1,
+                    fontSize: 14, fontWeight: 700, cursor: busy || !email ? 'not-allowed' : 'pointer',
+                    opacity: busy || !email ? 0.5 : 1,
                     fontFamily: 'Archivo Black, sans-serif', textTransform: 'uppercase',
-                    letterSpacing: '0.04em', transition: 'opacity 0.15s',
+                    letterSpacing: '0.06em',
                   }}>
                   {busy ? 'Sending…' : 'Send login link →'}
                 </button>
               </form>
 
-              <p style={{ color: '#93a296', fontSize: 12, marginTop: 20, textAlign: 'center', fontFamily: 'IBM Plex Mono, monospace' }}>
-                Only authorised Cactus team members can log in.
+              <p style={{ color: '#b0b8b2', fontSize: 11, marginTop: 18, textAlign: 'center', fontFamily: 'IBM Plex Mono, monospace', letterSpacing: '0.06em' }}>
+                Cactus Collective team only
               </p>
             </>
           )}
