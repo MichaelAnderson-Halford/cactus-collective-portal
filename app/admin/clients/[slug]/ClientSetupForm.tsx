@@ -115,7 +115,7 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
       note: {
         ...(d.note || {}),
         greeting: noteGreeting,
-        body: noteBody.split('\n\n').map(s => s.trim()).filter(Boolean),
+        body: noteBody.split('\n\n').map((s: string) => s.trim()).filter(Boolean),
         signoff: noteSignoff,
       },
     }
