@@ -1,9 +1,10 @@
+export const dynamic = 'force-dynamic'
+
 import { notFound } from 'next/navigation'
 import { headers, cookies } from 'next/headers'
 import sql from '@/lib/db'
 import { SESSION_COOKIE } from '@/lib/auth'
 
-export const dynamic = 'force-dynamic'
 
 export default async function RoadmapPage({ params }: { params: { slug: string } }) {
   const { slug } = params

@@ -1,10 +1,17 @@
+export const dynamic = 'force-dynamic'
+
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { randomBytes } from 'crypto'
 import sql from '@/lib/db'
 import { ADMIN_EMAILS } from '@/lib/auth'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Lazy init — avoids build-time failure when env vars aren't present
+let resend: Resend
+function getResend() {
+  if (!resend) resend = new Resend(process.env.RESEND_API_KEY)
+  return resend
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,7 +45,7 @@ export async function POST(req: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://portal.cactus-collective.co.uk'
     const link = `${baseUrl}/api/admin/verify?token=${token}`
 
-    await resend.emails.send({
+    await getResend().emails.send({
       from: 'Cactus Collective <portal@cactus-collective.co.uk>',
       to: normalised,
       subject: 'Your Cactus portal login link',

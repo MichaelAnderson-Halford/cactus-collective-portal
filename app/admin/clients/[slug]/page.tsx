@@ -10,7 +10,7 @@ async function getSession() {
   const token = cookies().get(SESSION_COOKIE)?.value
   if (!token) return null
   const rows = await sql`SELECT email FROM sessions WHERE token = ${token} AND expires_at > now()`
-  return rows[0]?.email || null
+  return (rows as any[])[0]?.email || null
 }
 
 export default async function ClientSetupPage({ params }: { params: { slug: string } }) {
@@ -19,13 +19,13 @@ export default async function ClientSetupPage({ params }: { params: { slug: stri
 
   const { slug } = params
 
-  const rows = await sql`SELECT data FROM roadmaps WHERE client_slug = ${slug}`
+  const rows = await sql`SELECT data FROM roadmaps WHERE client_slug = ${slug}` as any[]
   if (!rows[0]) notFound()
 
   const rawData = rows[0].data
   const data = typeof rawData === 'string' ? JSON.parse(rawData) : rawData
 
-  const clientProfile = await sql`SELECT name, business, email FROM client_profiles WHERE slug = ${slug}`
+  const clientProfile = await sql`SELECT name, business, email FROM client_profiles WHERE slug = ${slug}` as any[]
 
   return (
     <div style={{ minHeight: '100vh', background: '#f4efe5' }}>

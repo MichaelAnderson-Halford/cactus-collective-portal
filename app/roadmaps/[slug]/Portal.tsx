@@ -58,14 +58,14 @@ const SHTC = [
   { stage: 'Chosen',  question: 'Is saying yes easy?',    meaning: 'Your offer, your pricing and the way clients buy from you make the decision simple.',                   builds: 'Shaped through your offer and your 90 Day Business Roadmap' },
 ]
 
-// Feeling options for Submit form
+// HOW ARE YOU FLYING — matches the artifact design
 const FEELINGS = [
-  { id: 'bloom',    label: 'In full bloom',   desc: "On the whole, I feel really good about where things are. I'm confident in what I'm doing, I can see progress and I feel positive about where the business is heading." },
-  { id: 'strong',   label: 'Growing strong',  desc: "Things feel steady. There's a lot going on and some of it's a challenge, but I'm coping. I'm still moving forward and confident in the direction we are going." },
-  { id: 'watering', label: 'Needs watering',  desc: "I'm getting by, but it feels harder than I think it should. I'm a bit tired, and at times I'm feeling unsure and unfocused." },
-  { id: 'wilting',  label: 'Wilting',         desc: "I'm finding things tough at the moment. I feel stuck, overwhelmed and unsure where to go next." },
+  { id: 'first',    label: 'First Class',      desc: "Everything's clicking. I feel confident, energised and clear. Business is moving and I can see real momentum building." },
+  { id: 'business', label: 'Business Class',   desc: "Things are going well. There's plenty happening and some challenges, but I'm managing well and moving in the right direction." },
+  { id: 'economy',  label: 'Economy',          desc: "I'm making progress but it's feeling harder than I'd like. A bit tired and unsure in places — I could do with some support." },
+  { id: 'runway',   label: 'On the Runway',    desc: "I'm finding things tough right now. I feel stuck or overwhelmed and I'm not sure where to focus next. I need help." },
 ]
-const FEELING_RATING: Record<string,number> = { bloom: 5, strong: 4, watering: 2, wilting: 1 }
+const FEELING_RATING: Record<string,number> = { first: 5, business: 4, economy: 2, runway: 1 }
 
 export default function Portal({ data, tasks, checkins, slug, socialTicks, isAdmin }: {
   data: any; tasks: Task[]; checkins: Checkin[]; slug: string
@@ -225,7 +225,14 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks, isAdm
             </a>
           ))}
         </nav>
-        <span className="who">{d.client?.name}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {isAdmin && (
+            <a href="/admin" className="who admin" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+              ← Admin
+            </a>
+          )}
+          <span className="who">{d.client?.name}</span>
+        </div>
       </header>
 
       <nav className="tabbar" aria-label="Sections">
@@ -308,14 +315,45 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks, isAdm
               </div>
             </div>
           )}
-          {/* North Star — stays as it is */}
-          {d.northStar && (
-            <div className="sfocus" style={{ marginTop: 0 }}>
-              <p className="lab">North star</p>
-              <p className="big">{d.northStar}<span className="dot">.</span></p>
-            </div>
-          )}
-          {/* Everything else removed per brief */}
+          {/* North Star + Your Three Numbers — two-column when metrics exist */}
+          <div style={{ display: 'grid', gridTemplateColumns: bigMetrics.length > 0 ? 'minmax(0,7fr) minmax(0,5fr)' : '1fr', gap: 'clamp(18px,3vw,36px)', alignItems: 'start' }}>
+            {d.northStar && (
+              <div className="sfocus" style={{ marginTop: 0 }}>
+                <p className="lab">North star</p>
+                <p className="big">{d.northStar}<span className="dot">.</span></p>
+              </div>
+            )}
+            {bigMetrics.length > 0 && (
+              <div>
+                <p className="lab" style={{ marginBottom: 16, fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--f65)' }}>YOUR THREE NUMBERS</p>
+                <div style={{ display: 'grid', gap: 12 }}>
+                  {bigMetrics.map((m: any, i: number) => {
+                    const latest = latestCheckin?.numbers?.[m.metric] ?? null
+                    const tgt = m.target ? Number(m.target) : null
+                    const pctDone = (tgt && latest !== null) ? Math.min(100, Math.round((latest / tgt) * 100)) : null
+                    return (
+                      <div key={i} style={{ background: '#fff', borderRadius: 20, padding: 'clamp(18px,2.4vw,26px)' }}>
+                        <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--f65)', marginBottom: 6 }}>{m.metric}</p>
+                        <strong style={{ display: 'block', fontFamily: 'var(--font-heading)', fontSize: 'clamp(36px,4vw,52px)', lineHeight: 1, color: 'var(--lime)' }}>
+                          {latest !== null ? latest.toLocaleString() : '—'}
+                        </strong>
+                        {m.description && <p style={{ fontSize: 14, color: 'var(--f65)', margin: '6px 0 0', lineHeight: 1.4 }}>{m.description}</p>}
+                        {tgt && (
+                          <div style={{ marginTop: 10 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--f65)', marginBottom: 5 }}>
+                              <span>Target: {tgt.toLocaleString()}</span>
+                              {pctDone !== null && <span>{pctDone}%</span>}
+                            </div>
+                            <div className="bar"><span style={{ width: `${pctDone ?? 0}%` }} /></div>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -718,57 +756,66 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks, isAdm
                       ))}
                     </div>
                   </div>
-                  {/* How are you feeling today */}
+                  {/* HOW ARE YOU FLYING */}
                   <div className="box">
-                    <p style={{ fontSize: 15, fontWeight: 700, marginBottom: 16 }}>How are you feeling today</p>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                      {FEELINGS.map(f => (
-                        <button key={f.id} type="button" onClick={() => setHowFeeling(f.id)} style={{
-                          textAlign: 'left', padding: '14px 16px', borderRadius: 12, cursor: 'pointer',
-                          border: `2px solid ${howFeeling === f.id ? 'var(--lime)' : 'var(--f25)'}`,
-                          background: howFeeling === f.id ? 'rgba(162,194,2,0.08)' : '#fff',
-                        }}>
-                          <b style={{ display: 'block', fontSize: 13, marginBottom: 5 }}>{f.label}</b>
-                          <p style={{ fontSize: 12, color: 'var(--f65)', margin: 0, lineHeight: 1.4 }}>{f.desc}</p>
-                        </button>
-                      ))}
+                    <p className="lab" style={{ marginBottom: 6, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>How are you flying this week?</p>
+                    <h3 style={{ marginBottom: 18 }}>HOW ARE YOU FLYING<span className="dot">?</span></h3>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+                      {FEELINGS.map((f, fi) => {
+                        const icons = ['✈️', '🛫', '🪑', '🛬']
+                        return (
+                          <button key={f.id} type="button" onClick={() => setHowFeeling(f.id)} style={{
+                            textAlign: 'left', padding: '16px 18px', borderRadius: 14, cursor: 'pointer',
+                            border: `2px solid ${howFeeling === f.id ? 'var(--forest)' : 'var(--f25)'}`,
+                            background: howFeeling === f.id ? 'var(--forest)' : '#fff',
+                            color: howFeeling === f.id ? 'var(--sand)' : 'var(--forest)',
+                          }}>
+                            <span style={{ fontSize: 20, display: 'block', marginBottom: 8 }}>{icons[fi]}</span>
+                            <b style={{ display: 'block', fontFamily: 'var(--font-heading)', fontSize: 15, textTransform: 'uppercase', marginBottom: 5 }}>{f.label}</b>
+                            <p style={{ fontSize: 12, opacity: howFeeling === f.id ? 0.75 : 0.6, margin: 0, lineHeight: 1.45 }}>{f.desc}</p>
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
-                  {/* Your metrics */}
+                  {/* YOUR NUMBERS */}
                   {dashM.length > 0 && (
                     <div className="box">
-                      <p style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>Your metrics</p>
-                      <p style={{ fontSize: 13, color: 'var(--f65)', marginBottom: 18 }}>The numbers you enter must be live — as they stand right now.</p>
-                      {/* Big 3 — highlighted */}
-                      {bigMetrics.length > 0 && (
-                        <div style={{ marginBottom: 16 }}>
-                          <p className="lab" style={{ marginBottom: 10 }}>Your Big 3</p>
-                          <div className="form" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10 }}>
-                            {bigMetrics.map((m: any, mi: number) => (
-                              <div key={mi} style={{ background: 'var(--forest)', borderRadius: 12, padding: '14px 12px' }}>
-                                <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--lime)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{m.metric}</p>
-                                {m.description && <p style={{ fontSize: 11, color: 'rgba(244,239,229,0.6)', marginBottom: 6 }}>{m.description}</p>}
-                                {m.target && <p style={{ fontSize: 11, color: 'rgba(244,239,229,0.5)', marginBottom: 8 }}>Target: {m.target}</p>}
-                                <input type="number" className="inp" placeholder="Enter number" value={numbers[m.metric] || ''}
-                                  onChange={e => setNumbers(prev => ({ ...prev, [m.metric]: Number(e.target.value) }))}
-                                  style={{ background: 'rgba(255,255,255,0.1)', color: 'var(--sand)', border: '1px solid rgba(255,255,255,0.2)', fontSize: 13 }} />
+                      <div style={{ marginBottom: 18 }}>
+                        <p className="lab" style={{ marginBottom: 4, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>Your numbers</p>
+                        <h3>YOUR METRICS<span className="dot">.</span></h3>
+                        <p style={{ fontSize: 13, color: 'var(--f65)', marginTop: 6 }}>Live numbers as they stand right now.</p>
+                      </div>
+                      {/* Header row */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '48px minmax(0,1fr) 160px', gap: 14, padding: '0 0 8px', borderBottom: '2px solid var(--forest)' }}>
+                        <div />
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--f65)' }}>Metric</span>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--f65)' }}>This week</span>
+                      </div>
+                      <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
+                        {dashM.map((m: any, mi: number) => {
+                          const isBig = mi < 3
+                          return (
+                            <div key={mi} style={{
+                              display: 'grid', gridTemplateColumns: '48px minmax(0,1fr) 160px',
+                              gap: 14, alignItems: 'center', background: '#fff', borderRadius: 16,
+                              padding: '14px 16px', border: isBig ? '2px solid var(--forest)' : 'none',
+                            }}>
+                              <span className={isBig ? 'k' : ''} style={{ width: 40, height: 40, fontSize: 13, background: isBig ? undefined : 'var(--f10)', color: isBig ? undefined : 'var(--f65)', borderRadius: 10, display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 700 }}>
+                                {isBig ? pad(mi + 1) : (mi - 2)}
+                              </span>
+                              <div>
+                                <b style={{ display: 'block', fontSize: 15, lineHeight: 1.3 }}>{m.metric}</b>
+                                {m.description && <span style={{ display: 'block', fontSize: 13, color: 'var(--f65)', marginTop: 3 }}>{m.description}</span>}
+                                {m.target && <span style={{ display: 'block', fontSize: 12, color: 'var(--f65)', marginTop: 2 }}>Target: {m.target}</span>}
                               </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      {/* Other metrics */}
-                      {otherMetrics.length > 0 && (
-                        <div className="form" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10 }}>
-                          {otherMetrics.map((m: any, mi: number) => (
-                            <div key={mi} className="field" style={{ background: 'var(--f10)', borderRadius: 10, padding: '12px 10px' }}>
-                              <label className="lab" style={{ fontSize: 10 }}>{m.metric}{m.target ? ` — target: ${m.target}` : ''}</label>
                               <input type="number" className="inp" placeholder="Enter number" value={numbers[m.metric] || ''}
-                                onChange={e => setNumbers(prev => ({ ...prev, [m.metric]: Number(e.target.value) }))} style={{ fontSize: 13 }} />
+                                onChange={e => setNumbers(prev => ({ ...prev, [m.metric]: Number(e.target.value) }))}
+                                style={{ fontSize: 15, fontWeight: 700, textAlign: 'center' }} />
                             </div>
-                          ))}
-                        </div>
-                      )}
+                          )
+                        })}
+                      </div>
                     </div>
                   )}
                   {/* ANYTHING ELSE */}
@@ -816,48 +863,109 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks, isAdm
             </h1>
           </div>
 
-          {/* WHERE WE ARE RIGHT NOW */}
+          {/* WHERE WE ARE RIGHT NOW — kband + metric cards */}
           <section>
-            <h2 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 'clamp(14px,1.8vw,18px)', marginBottom: latestCheckin ? 6 : 20 }}>
-              Where we are right now
-            </h2>
-            {latestCheckin && (
-              <p className="lab" style={{ marginBottom: 20 }}>Last updated {fmtDateFull(latestCheckin.week_start)}</p>
-            )}
-            {/* Big 3 — one row, largest boxes */}
+            <div className="ph" style={{ marginBottom: 20 }}>
+              <div>
+                <p className="lab" style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>
+                  {latestCheckin ? `Last updated ${fmtDateFull(latestCheckin.week_start)}` : 'No data yet'}
+                </p>
+                <h2 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 'clamp(20px,2.4vw,30px)', margin: 0 }}>Where we are right now<span className="dot">.</span></h2>
+              </div>
+              {latestCheckin && (
+                <span className={`pill on`} style={{ background: 'var(--lime)', color: 'var(--forest)', alignSelf: 'center' }}>
+                  Week {fmtDateFull(latestCheckin.week_start)}
+                </span>
+              )}
+            </div>
+
+            {/* kband — ring + 4 task counts */}
+            <div className="kband">
+              <Ring pct={pct} size={150} stroke={14} label="complete" />
+              <div className="kcounts">
+                {[
+                  { label: 'Total tasks',   val: taskList.length,                                       s: undefined },
+                  { label: 'Complete',      val: taskList.filter(t => t.status === 'done').length,      s: 'var(--lime)' },
+                  { label: 'In progress',   val: taskList.filter(t => t.status === 'in-progress').length, s: 'var(--forest)' },
+                  { label: 'Outstanding',   val: taskList.filter(t => t.status === 'pending').length,   s: 'var(--pink)' },
+                ].map((kc, i) => (
+                  <div key={i} className="kc" style={{ '--s': kc.s } as React.CSSProperties}>
+                    <strong>{kc.val}</strong>
+                    <span>{kc.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Big 3 metric cards */}
             {bigMetrics.length > 0 && (
-              <div className="g" style={{ marginBottom: 16 }}>
-                {bigMetrics.map((m: any, i: number) => {
-                  const latest = latestCheckin?.numbers?.[m.metric] ?? null
-                  return (
-                    <div key={i} className="box forest" style={{ padding: 'clamp(22px,2.5vw,30px)' }}>
-                      <div className="boxh">
-                        <p className="lab">{m.metric}</p>
-                        {m.target && <p className="lab" style={{ color: 'rgba(244,239,229,0.4)' }}>Target: {m.target}</p>}
+              <div style={{ marginBottom: 16 }}>
+                <p className="lab" style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>Your Big 3</p>
+                <div className="nums">
+                  {bigMetrics.map((m: any, i: number) => {
+                    const latest = latestCheckin?.numbers?.[m.metric] ?? null
+                    const tgt = m.target ? Number(m.target) : null
+                    const pctM = (tgt && latest !== null) ? Math.min(100, Math.round((latest / tgt) * 100)) : null
+                    const toGo = (tgt && latest !== null) ? Math.max(0, tgt - latest) : null
+                    return (
+                      <div key={i} className="num">
+                        <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(244,239,229,0.6)', margin: 0 }}>{m.metric}</p>
+                        <strong>{latest !== null ? latest.toLocaleString() : '—'}</strong>
+                        {m.description && <p style={{ margin: 0, fontSize: 14, opacity: 0.75 }}>{m.description}</p>}
+                        {tgt && (
+                          <div className="meter">
+                            <div className="row"><span>Target: {tgt.toLocaleString()}</span><b>{pctM !== null ? `${pctM}%` : ''}</b></div>
+                            <div className="bar"><span style={{ width: `${pctM ?? 0}%` }} /></div>
+                          </div>
+                        )}
+                        {toGo !== null && <p style={{ fontSize: 13, color: 'rgba(244,239,229,0.5)', margin: 0 }}>{toGo === 0 ? '✓ Target reached' : `${toGo.toLocaleString()} to go`}</p>}
                       </div>
-                      <strong style={{ display: 'block', fontFamily: 'var(--font-heading)', fontSize: 'clamp(36px,4.5vw,54px)', color: 'var(--lime)', lineHeight: 1, marginBottom: 4 }}>
-                        {latest !== null ? latest : '—'}
-                      </strong>
-                    </div>
-                  )
-                })}
+                    )
+                  })}
+                </div>
               </div>
             )}
-            {/* Other metrics — smaller, with rings */}
+
+            {/* Other metrics — card grid */}
             {otherMetrics.length > 0 && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 12 }}>
-                {otherMetrics.map((m: any, i: number) => {
-                  const latest  = latestCheckin?.numbers?.[m.metric] ?? null
-                  const pctDone = (m.target && latest !== null) ? Math.min(100, Math.round((latest / m.target) * 100)) : 0
-                  const toGo    = (m.target && latest !== null) ? Math.max(0, m.target - latest) : null
-                  return (
-                    <div key={i} className="box" style={{ textAlign: 'center', padding: '16px 12px' }}>
-                      <Ring pct={pctDone} size={80} stroke={8} label="" />
-                      <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: 8, marginBottom: 4 }}>{m.metric}</p>
-                      {toGo !== null && <p style={{ fontSize: 12, color: 'var(--f65)' }}>{toGo === 0 ? 'Target reached ✓' : `${toGo} to go`}</p>}
-                    </div>
-                  )
-                })}
+              <div>
+                <p className="lab" style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>Other metrics</p>
+                <div className="mgrid">
+                  {otherMetrics.map((m: any, i: number) => {
+                    const latest  = latestCheckin?.numbers?.[m.metric] ?? null
+                    const tgt     = m.target ? Number(m.target) : null
+                    const pctM    = (tgt && latest !== null) ? Math.min(100, Math.round((latest / tgt) * 100)) : null
+                    const toGo    = (tgt && latest !== null) ? Math.max(0, tgt - latest) : null
+                    // Status colour
+                    const statusCol = pctM === null ? 'var(--f25)' : pctM >= 80 ? 'var(--lime)' : pctM >= 50 ? '#E0A100' : 'var(--pink)'
+                    return (
+                      <div key={i} className="mcard" style={{ '--s': statusCol } as React.CSSProperties}>
+                        <div className="mh">
+                          <span className="mn">{m.metric}</span>
+                          {pctM !== null && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: statusCol, fontWeight: 700 }}>{pctM}%</span>}
+                        </div>
+                        <div className="mv">
+                          <strong>{latest !== null ? latest.toLocaleString() : '—'}</strong>
+                          {tgt && <span>of {tgt.toLocaleString()} target</span>}
+                        </div>
+                        {m.description && <p style={{ margin: 0, fontSize: 14, color: 'var(--f65)', lineHeight: 1.4 }}>{m.description}</p>}
+                        {toGo !== null && (
+                          <div>
+                            <div className="bar" style={{ marginBottom: 6 }}><span style={{ width: `${pctM ?? 0}%`, background: statusCol }} /></div>
+                            <span style={{ fontSize: 13, color: 'var(--f65)' }}>{toGo === 0 ? '✓ Target reached' : `${toGo.toLocaleString()} to go`}</span>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {dashM.length === 0 && (
+              <div className="empty" style={{ marginTop: 24 }}>
+                <p style={{ margin: 0, fontSize: 15 }}>No metrics set up yet.</p>
+                {isAdmin && <p style={{ margin: '8px 0 0', fontSize: 13 }}>Add metrics in the <a href={`/admin/clients/${slug}`} style={{ color: 'var(--forest)', fontWeight: 700 }}>client setup</a>.</p>}
               </div>
             )}
           </section>
