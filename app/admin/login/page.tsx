@@ -40,7 +40,10 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
         justifyContent: 'space-between',
         padding: 'clamp(40px,6vw,72px)',
       }}>
-        <img src="/img/CACTUS%20CREATIVE-3.png" alt="Cactus Collective" style={{ height: 48, width: 'auto', display: 'block' }} />
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
+          <rect width="32" height="32" rx="6" fill="#a2c202"/>
+          <text x="16" y="22" textAnchor="middle" fontFamily="Archivo Black, sans-serif" fontSize="14" fontWeight="900" fill="#183a2b">CC</text>
+        </svg>
 
         <div>
           <p style={{
