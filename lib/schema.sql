@@ -44,3 +44,25 @@ CREATE TABLE IF NOT EXISTS checkins (
 
 CREATE INDEX IF NOT EXISTS idx_tasks_client ON roadmap_tasks(client_slug);
 CREATE INDEX IF NOT EXISTS idx_checkins_client ON checkins(client_slug);
+
+-- Client auth (added Dec 2026)
+ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS first TEXT;
+
+CREATE TABLE IF NOT EXISTS client_magic_links (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  token      TEXT UNIQUE NOT NULL,
+  client_slug TEXT NOT NULL REFERENCES client_profiles(slug),
+  email      TEXT NOT NULL,
+  used       BOOLEAN DEFAULT false,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS client_sessions (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  token      TEXT UNIQUE NOT NULL,
+  client_slug TEXT NOT NULL REFERENCES client_profiles(slug),
+  email      TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);

@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import sql from '@/lib/db'
 import { SESSION_COOKIE } from '@/lib/auth'
+import ClientList from './ClientList'
 
 async function getSession() {
   const token = cookies().get(SESSION_COOKIE)?.value
@@ -19,7 +20,7 @@ export default async function AdminPage() {
   const email = await getSession()
   if (!email) redirect('/admin/login')
 
-  const clients = await sql`SELECT slug, name, business, email FROM client_profiles ORDER BY name ASC`
+  const clients = await sql`SELECT slug, name, business, email, first FROM client_profiles ORDER BY name ASC`
 
   return (
     <div style={{ minHeight: '100vh', background: '#f4efe5' }}>
@@ -40,29 +41,7 @@ export default async function AdminPage() {
           </a>
         </div>
 
-        <div style={{ display: 'grid', gap: 12 }}>
-          {clients.map((c: any) => (
-            <div key={c.slug}
-              style={{ background: '#fff', borderRadius: 12, padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '2px solid #e8ebe4' }}
-            >
-              <div>
-                <div style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 18, textTransform: 'uppercase' }}>{c.name}</div>
-                <div style={{ color: '#6a7f71', fontSize: 14, marginTop: 2 }}>{c.business}</div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ color: '#93a296', fontSize: 13 }}>{c.email}</span>
-                <a href={`/admin/clients/${c.slug}`}
-                  style={{ background: '#f4efe5', color: '#183a2b', fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, border: '1.5px solid #d8dbd4', textDecoration: 'none' }}>
-                  Setup
-                </a>
-                <a href={`/roadmaps/${c.slug}`}
-                  style={{ background: '#a2c202', color: '#183a2b', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, textDecoration: 'none' }}>
-                  View portal →
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
+        <ClientList clients={clients as any} />
       </div>
     </div>
   )

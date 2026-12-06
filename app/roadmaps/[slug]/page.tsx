@@ -3,7 +3,8 @@ export const dynamic = 'force-dynamic'
 import { notFound } from 'next/navigation'
 import { headers, cookies } from 'next/headers'
 import sql from '@/lib/db'
-import { SESSION_COOKIE } from '@/lib/auth'
+import { SESSION_COOKIE, CLIENT_SESSION_COOKIE } from '@/lib/auth'
+import { redirect } from 'next/navigation'
 
 
 export default async function RoadmapPage({ params }: { params: { slug: string } }) {
@@ -64,11 +65,24 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
 
   const { default: Portal } = await import('./Portal')
 
+  // Check admin session
   const sessionToken = cookies().get(SESSION_COOKIE)?.value
   let isAdmin = false
   if (sessionToken) {
     const sess = await sql`SELECT email FROM sessions WHERE token = ${sessionToken} AND expires_at > now()`
     isAdmin = sess.length > 0
+  }
+
+  // Check client session — must be logged in as THIS client (or admin)
+  if (!isAdmin) {
+    const clientToken = cookies().get(CLIENT_SESSION_COOKIE)?.value
+    if (!clientToken) {
+      redirect(`/login?next=/roadmaps/${slug}`)
+    }
+    const clientSess = await sql`SELECT client_slug FROM client_sessions WHERE token = ${clientToken} AND expires_at > now()`
+    if (!clientSess[0] || clientSess[0].client_slug !== slug) {
+      redirect(`/login?next=/roadmaps/${slug}`)
+    }
   }
 
   return <Portal data={portalData} tasks={tasks as any} checkins={checkins as any} slug={slug} socialTicks={socialTicks as any} isAdmin={isAdmin} />
