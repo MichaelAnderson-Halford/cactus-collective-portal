@@ -81,7 +81,6 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
         padding: 'clamp(40px,6vw,72px)',
       }}>
         <div style={{ width: '100%', maxWidth: 380 }}>
-          <img src="/img/logo.png" alt="Cactus Collective" style={{ height: 56, width: 'auto', display: 'block', marginBottom: 40 }} />
           {sent ? (
             <>
               <div style={{
