@@ -2,12 +2,18 @@
 
 import { useState } from 'react'
 
-type Metric = { metric: string; description: string; target: string }
+type Metric  = { metric: string; description: string; target: string }
 type Project = { title: string; promise: string }
 type KeyDate = { label: string; title: string; date: string; big: boolean }
+type Task    = { id: string; title: string; detail: string; owner: string; week: string; due: string; project: number; status: string }
+type SocialWeek = { week: number; focus: string; posts: string[] }
+type ReelIdea   = { hook: string; detail: string }
 
-function emptyMetric(): Metric { return { metric: '', description: '', target: '' } }
-function emptyKeyDate(): KeyDate { return { label: '', title: '', date: '', big: true } }
+function emptyMetric():    Metric    { return { metric: '', description: '', target: '' } }
+function emptyKeyDate():   KeyDate   { return { label: '', title: '', date: '', big: true } }
+function emptyTask(proj: number): Task { return { id: `new-${Date.now()}-${Math.random()}`, title: '', detail: '', owner: 'Cactus', week: '', due: '', project: proj, status: 'pending' } }
+function emptyWeek(n: number): SocialWeek { return { week: n, focus: '', posts: ['', '', ''] } }
+function emptyReel(): ReelIdea { return { hook: '', detail: '' } }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -83,6 +89,46 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
     setKeyDates(prev => prev.map((kd, j) => j === i ? { ...kd, [field]: val } : kd))
   }
 
+  // Strategy
+  const [nowItems,  setNowItems]  = useState<string[]>(d.now  || ['', '', ''])
+  const [thenItems, setThenItems] = useState<string[]>(d.then || ['', '', ''])
+  const [whyQuote,  setWhyQuote]  = useState(d.why?.quote   || '')
+  const [whyBecause,setWhyBecause]= useState(d.why?.because || '')
+  const [rhythm,    setRhythm]    = useState<string[]>(
+    (d.rhythm || []).map((r: any) => r.focus || r.month || r).concat(['','','']).slice(0,3)
+  )
+
+  // Tasks (per project)
+  const [tasksByProject, setTasksByProject] = useState<Task[][]>([
+    (d._tasks?.filter((t: any) => +t.project === 1) || []).map((t: any) => ({ ...emptyTask(1), ...t })),
+    (d._tasks?.filter((t: any) => +t.project === 2) || []).map((t: any) => ({ ...emptyTask(2), ...t })),
+    (d._tasks?.filter((t: any) => +t.project === 3) || []).map((t: any) => ({ ...emptyTask(3), ...t })),
+  ])
+  function updateTask(proj: number, idx: number, field: keyof Task, val: string) {
+    setTasksByProject(prev => prev.map((arr, pi) => pi !== proj ? arr : arr.map((t, ti) => ti !== idx ? t : { ...t, [field]: val })))
+  }
+  function addTask(proj: number) {
+    setTasksByProject(prev => prev.map((arr, pi) => pi !== proj ? arr : [...arr, emptyTask(proj + 1)]))
+  }
+  function removeTask(proj: number, idx: number) {
+    setTasksByProject(prev => prev.map((arr, pi) => pi !== proj ? arr : arr.filter((_, ti) => ti !== idx)))
+  }
+
+  // Social
+  const [socialGoal,     setSocialGoal]     = useState(d.social?.strategy?.goal     || '')
+  const [socialAudience, setSocialAudience] = useState(d.social?.strategy?.audience || '')
+  const [socialVoice,    setSocialVoice]    = useState(d.social?.strategy?.voice    || '')
+  const existingWeeks: SocialWeek[] = (d.social?.weeks || []).map((w: any) => ({
+    week: w.week, focus: w.focus || '',
+    posts: (w.posts || []).concat(['','','']).slice(0,3).map((p: any) => p.caption || p || ''),
+  }))
+  const [socialWeeks, setSocialWeeks] = useState<SocialWeek[]>(
+    existingWeeks.length > 0 ? existingWeeks : [emptyWeek(1), emptyWeek(2), emptyWeek(3), emptyWeek(4)]
+  )
+  const [reels, setReels] = useState<ReelIdea[]>(
+    (d.social?.reelBank || []).map((r: any) => ({ hook: r.hook || r, detail: r.detail || '' }))
+  )
+
   // Note from Ben
   const [noteGreeting, setNoteGreeting] = useState(d.note?.greeting || '')
   const [noteBody,     setNoteBody]     = useState((d.note?.body || []).join('\n\n'))
@@ -95,12 +141,19 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
 
   async function save() {
     setSaving(true); setSaved(false); setError('')
+    const allTasks = tasksByProject.flatMap((arr, pi) =>
+      arr.filter(t => t.title.trim()).map(t => ({ ...t, project: pi + 1 }))
+    )
     const payload = {
       slug,
       programme,
       client: { ...d.client, first: clientFirst },
       period: { ...d.period, start: periodStart, end: periodEnd },
       northStar,
+      now:  nowItems.filter(Boolean),
+      then: thenItems.filter(Boolean),
+      why:  (whyQuote || whyBecause) ? { quote: whyQuote, because: whyBecause } : undefined,
+      rhythm: rhythm.filter(Boolean).map((focus, i) => ({ month: `Month ${i + 1}`, focus })),
       dashboard: {
         ...(d.dashboard || {}),
         metrics: [
@@ -112,6 +165,15 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
         ...(d.projects?.[i] || {}), title: p.title, promise: p.promise,
       })),
       keyDates: keyDates.filter(kd => kd.date || kd.label),
+      _tasks: allTasks,
+      social: {
+        strategy: { goal: socialGoal, audience: socialAudience, voice: socialVoice },
+        weeks: socialWeeks.filter(w => w.focus || w.posts.some(Boolean)).map(w => ({
+          week: w.week, focus: w.focus,
+          posts: w.posts.filter(Boolean).map(caption => ({ caption, type: 'post' as const })),
+        })),
+        reelBank: reels.filter(r => r.hook).map(r => ({ hook: r.hook, detail: r.detail })),
+      },
       note: {
         ...(d.note || {}),
         greeting: noteGreeting,
@@ -237,6 +299,137 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
         <button type="button" onClick={() => setKeyDates(prev => [...prev, emptyKeyDate()])}
           style={{ background: '#f4efe5', border: '2px dashed #d8dbd4', borderRadius: 10, padding: '10px 18px', cursor: 'pointer', fontSize: 13, color: '#6a7f71', fontWeight: 600, width: '100%' }}>
           + Add date
+        </button>
+      </Section>
+
+      {/* Strategy */}
+      <Section title="Strategy — Now & Then">
+        <p style={{ color: '#6a7f71', fontSize: 13, marginBottom: 16, marginTop: -8 }}>Where the client is now vs where they're going. 3–5 bullets each.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+          <div>
+            <p style={{ fontFamily: 'IBM Plex Mono, monospace', fontSize: 10, fontWeight: 700, color: '#93a296', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>Where they are now</p>
+            {nowItems.map((item, i) => (
+              <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                <input style={{ ...inp, flex: 1 }} value={item} onChange={e => setNowItems(prev => prev.map((v, j) => j === i ? e.target.value : v))} placeholder={`Now bullet ${i + 1}`} />
+                <button type="button" onClick={() => setNowItems(prev => prev.filter((_, j) => j !== i))} style={{ background: '#f4efe5', border: 'none', borderRadius: 8, padding: '0 10px', cursor: 'pointer', color: '#93a296' }}>×</button>
+              </div>
+            ))}
+            <button type="button" onClick={() => setNowItems(prev => [...prev, ''])} style={{ background: '#f4efe5', border: '2px dashed #d8dbd4', borderRadius: 8, padding: '8px 14px', cursor: 'pointer', fontSize: 12, color: '#6a7f71', fontWeight: 600, width: '100%' }}>+ Add bullet</button>
+          </div>
+          <div>
+            <p style={{ fontFamily: 'IBM Plex Mono, monospace', fontSize: 10, fontWeight: 700, color: '#93a296', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>Where they're going</p>
+            {thenItems.map((item, i) => (
+              <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                <input style={{ ...inp, flex: 1 }} value={item} onChange={e => setThenItems(prev => prev.map((v, j) => j === i ? e.target.value : v))} placeholder={`Then bullet ${i + 1}`} />
+                <button type="button" onClick={() => setThenItems(prev => prev.filter((_, j) => j !== i))} style={{ background: '#f4efe5', border: 'none', borderRadius: 8, padding: '0 10px', cursor: 'pointer', color: '#93a296' }}>×</button>
+              </div>
+            ))}
+            <button type="button" onClick={() => setThenItems(prev => [...prev, ''])} style={{ background: '#f4efe5', border: '2px dashed #d8dbd4', borderRadius: 8, padding: '8px 14px', cursor: 'pointer', fontSize: 12, color: '#6a7f71', fontWeight: 600, width: '100%' }}>+ Add bullet</button>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Strategy — Why it matters">
+        <Field label="Quote" hint="The big bold statement on the Roadmap page">
+          <input style={inp} value={whyQuote} onChange={e => setWhyQuote(e.target.value)} placeholder="e.g. Without a strategy, you're just busy" />
+        </Field>
+        <Field label="Because…" hint="The paragraph that follows">
+          <textarea style={{ ...inp, resize: 'vertical' }} rows={3} value={whyBecause} onChange={e => setWhyBecause(e.target.value)} placeholder="The reason this matters for this client specifically…" />
+        </Field>
+      </Section>
+
+      <Section title="Strategy — Monthly rhythm">
+        <p style={{ color: '#6a7f71', fontSize: 13, marginBottom: 16, marginTop: -8 }}>One focus per month for the 3-month programme.</p>
+        {rhythm.map((focus, i) => (
+          <Field key={i} label={`Month ${i + 1}`}>
+            <input style={inp} value={focus} onChange={e => setRhythm(prev => prev.map((v, j) => j === i ? e.target.value : v))} placeholder={`e.g. Build the foundation`} />
+          </Field>
+        ))}
+      </Section>
+
+      {/* Tasks */}
+      <Section title="Tasks">
+        <p style={{ color: '#6a7f71', fontSize: 13, marginBottom: 20, marginTop: -8 }}>Add tasks per project. Set the week they appear and the due date.</p>
+        {projects.map((p, pi) => p.title ? (
+          <div key={pi} style={{ marginBottom: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+              <span style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 12, background: ['#183a2b','#a2c202','#fff'][pi], color: ['#f4efe5','#183a2b','#183a2b'][pi], border: pi === 2 ? '2px solid #183a2b' : 'none', borderRadius: 6, padding: '3px 8px' }}>P{pi+1}</span>
+              <b style={{ fontSize: 14 }}>{p.title}</b>
+            </div>
+            {tasksByProject[pi].length > 0 && (
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr auto', gap: 8, marginBottom: 8 }}>
+                {(['Title', 'Week start', 'Due date', 'Owner', '']).map(h => (
+                  <span key={h} style={{ fontFamily: 'IBM Plex Mono, monospace', fontSize: 10, fontWeight: 700, color: '#93a296', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+            )}
+            {tasksByProject[pi].map((t, ti) => (
+              <div key={ti} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr auto', gap: 8, marginBottom: 8 }}>
+                <input style={inp} value={t.title} onChange={e => updateTask(pi, ti, 'title', e.target.value)} placeholder="Task title" />
+                <input style={inp} type="date" value={t.week} onChange={e => updateTask(pi, ti, 'week', e.target.value)} />
+                <input style={inp} type="date" value={t.due} onChange={e => updateTask(pi, ti, 'due', e.target.value)} />
+                <input style={inp} value={t.owner} onChange={e => updateTask(pi, ti, 'owner', e.target.value)} placeholder="Owner" />
+                <button type="button" onClick={() => removeTask(pi, ti)} style={{ background: '#f4efe5', border: 'none', borderRadius: 8, padding: '0 10px', cursor: 'pointer', color: '#93a296', fontSize: 18 }}>×</button>
+              </div>
+            ))}
+            <button type="button" onClick={() => addTask(pi)} style={{ background: '#f4efe5', border: '2px dashed #d8dbd4', borderRadius: 8, padding: '8px 14px', cursor: 'pointer', fontSize: 12, color: '#6a7f71', fontWeight: 600, width: '100%' }}>+ Add task to {p.title}</button>
+          </div>
+        ) : null)}
+        {projects.every(p => !p.title) && <p style={{ color: '#93a296', fontSize: 13 }}>Add your projects above first.</p>}
+      </Section>
+
+      {/* Social */}
+      <Section title="Social — Strategy">
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+          <Field label="Goal">
+            <input style={inp} value={socialGoal} onChange={e => setSocialGoal(e.target.value)} placeholder="e.g. Grow authority and attract leads" />
+          </Field>
+          <Field label="Audience">
+            <input style={inp} value={socialAudience} onChange={e => setSocialAudience(e.target.value)} placeholder="e.g. Cleaning business owners" />
+          </Field>
+          <Field label="Voice">
+            <input style={inp} value={socialVoice} onChange={e => setSocialVoice(e.target.value)} placeholder="e.g. Expert, warm, direct" />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Social — Weekly content prompts">
+        <p style={{ color: '#6a7f71', fontSize: 13, marginBottom: 16, marginTop: -8 }}>3 post ideas per week. The client sees these on the Social tab.</p>
+        {socialWeeks.map((w, wi) => (
+          <div key={wi} style={{ marginBottom: 20, paddingBottom: 20, borderBottom: wi < socialWeeks.length - 1 ? '1px solid #f0f0ec' : 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+              <span style={{ fontFamily: 'Archivo Black, sans-serif', background: '#183a2b', color: '#a2c202', fontSize: 11, padding: '3px 8px', borderRadius: 6 }}>Week {w.week}</span>
+              <input style={{ ...inp, flex: 1 }} value={w.focus} onChange={e => setSocialWeeks(prev => prev.map((x, i) => i !== wi ? x : { ...x, focus: e.target.value }))} placeholder="Week theme / focus" />
+              <button type="button" onClick={() => setSocialWeeks(prev => prev.filter((_, i) => i !== wi))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#93a296', fontSize: 16 }}>×</button>
+            </div>
+            {w.posts.map((post, pi) => (
+              <div key={pi} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                <span style={{ fontFamily: 'IBM Plex Mono, monospace', fontSize: 10, color: '#93a296', paddingTop: 10, minWidth: 48 }}>Post {pi + 1}</span>
+                <textarea style={{ ...inp, flex: 1, resize: 'vertical' }} rows={2} value={post}
+                  onChange={e => setSocialWeeks(prev => prev.map((x, i) => i !== wi ? x : { ...x, posts: x.posts.map((p, pj) => pj !== pi ? p : e.target.value) }))}
+                  placeholder="Post idea or caption prompt…" />
+              </div>
+            ))}
+          </div>
+        ))}
+        <button type="button" onClick={() => setSocialWeeks(prev => [...prev, emptyWeek(prev.length + 1)])}
+          style={{ background: '#f4efe5', border: '2px dashed #d8dbd4', borderRadius: 10, padding: '10px 18px', cursor: 'pointer', fontSize: 13, color: '#6a7f71', fontWeight: 600, width: '100%' }}>
+          + Add week
+        </button>
+      </Section>
+
+      <Section title="Social — Reel ideas">
+        <p style={{ color: '#6a7f71', fontSize: 13, marginBottom: 16, marginTop: -8 }}>Video/reel prompts for the client's content bank.</p>
+        {reels.map((r, i) => (
+          <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 3fr auto', gap: 10, marginBottom: 10 }}>
+            <input style={inp} value={r.hook} onChange={e => setReels(prev => prev.map((x, j) => j !== i ? x : { ...x, hook: e.target.value }))} placeholder="Hook / title" />
+            <input style={inp} value={r.detail} onChange={e => setReels(prev => prev.map((x, j) => j !== i ? x : { ...x, detail: e.target.value }))} placeholder="What they talk about" />
+            <button type="button" onClick={() => setReels(prev => prev.filter((_, j) => j !== i))} style={{ background: '#f4efe5', border: 'none', borderRadius: 8, padding: '0 12px', cursor: 'pointer', color: '#93a296', fontSize: 18 }}>×</button>
+          </div>
+        ))}
+        <button type="button" onClick={() => setReels(prev => [...prev, emptyReel()])}
+          style={{ background: '#f4efe5', border: '2px dashed #d8dbd4', borderRadius: 10, padding: '10px 18px', cursor: 'pointer', fontSize: 13, color: '#6a7f71', fontWeight: 600, width: '100%' }}>
+          + Add reel idea
         </button>
       </Section>
 

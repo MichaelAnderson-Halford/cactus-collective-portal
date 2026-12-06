@@ -15,11 +15,12 @@ async function checkAdmin() {
 export async function POST(req: NextRequest) {
   if (!await checkAdmin()) return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
 
-  const { slug, programme, client, period, northStar, dashboard, projects, keyDates, note } = await req.json()
+  const { slug, programme, client, period, northStar, now, then: then_, why, rhythm,
+          dashboard, projects, keyDates, _tasks, social, note } = await req.json()
 
   if (!slug) return NextResponse.json({ ok: false, error: 'No slug' })
 
-  // Merge into existing data — only update the fields we control
+  // Merge into existing roadmap JSON
   const existing = await sql`SELECT data FROM roadmaps WHERE client_slug = ${slug}`
   if (!existing[0]) return NextResponse.json({ ok: false, error: 'Client not found' })
 
@@ -28,17 +29,51 @@ export async function POST(req: NextRequest) {
 
   const updated = {
     ...current,
-    ...(programme  ? { programme }  : {}),
-    ...(client     ? { client: { ...current.client, ...client } } : {}),
-    ...(period     ? { period: { ...current.period, ...period } } : {}),
-    ...(northStar  !== undefined ? { northStar } : {}),
-    ...(dashboard  ? { dashboard: { ...current.dashboard, ...dashboard } } : {}),
-    ...(projects   ? { projects: projects.map((p: any, i: number) => ({ ...(current.projects?.[i] || {}), ...p })) } : {}),
-    ...(keyDates   ? { keyDates } : {}),
-    ...(note       ? { note: { ...current.note, ...note } } : {}),
+    ...(programme !== undefined ? { programme }  : {}),
+    ...(client    ? { client: { ...current.client, ...client } } : {}),
+    ...(period    ? { period: { ...current.period, ...period } } : {}),
+    ...(northStar !== undefined ? { northStar } : {}),
+    ...(now       !== undefined ? { now }       : {}),
+    ...(then_     !== undefined ? { then: then_ } : {}),
+    ...(why       !== undefined ? { why }       : {}),
+    ...(rhythm    !== undefined ? { rhythm }    : {}),
+    ...(dashboard ? { dashboard: { ...current.dashboard, ...dashboard } } : {}),
+    ...(projects  ? { projects: projects.map((p: any, i: number) => ({ ...(current.projects?.[i] || {}), ...p })) } : {}),
+    ...(keyDates  !== undefined ? { keyDates }  : {}),
+    ...(social    !== undefined ? { social }    : {}),
+    ...(note      ? { note: { ...current.note, ...note } } : {}),
   }
 
   await sql`UPDATE roadmaps SET data = ${JSON.stringify(updated)}::jsonb WHERE client_slug = ${slug}`
+
+  // Sync tasks into client_tasks table
+  if (_tasks && Array.isArray(_tasks)) {
+    // Delete all existing tasks for this client and re-insert
+    // (simplest approach — tasks come with IDs from the form)
+    await sql`DELETE FROM client_tasks WHERE client_slug = ${slug}`
+
+    if (_tasks.length > 0) {
+      for (const t of _tasks) {
+        await sql`
+          INSERT INTO client_tasks (task_id, client_slug, project, owner, type, title, detail, week_start, due_date, milestone, status, released)
+          VALUES (
+            ${t.id || `task-${Date.now()}-${Math.random()}`},
+            ${slug},
+            ${t.project || 1},
+            ${t.owner || 'Cactus'},
+            ${'task'},
+            ${t.title},
+            ${t.detail || ''},
+            ${t.week || null},
+            ${t.due || null},
+            ${''},
+            ${t.status || 'pending'},
+            ${true}
+          )
+        `
+      }
+    }
+  }
 
   return NextResponse.json({ ok: true })
 }
