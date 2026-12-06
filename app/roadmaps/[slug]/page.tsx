@@ -19,7 +19,7 @@ export default async function RoadmapPage({ params }: { params: { slug: string }
   const tasks = clientTaskRows.length > 0
     ? clientTaskRows
     : await sql`SELECT id, client_slug, project, owner, type, title, detail, week::text as week, due::text as due, milestone, source, released, status FROM roadmap_tasks WHERE client_slug = ${slug} ORDER BY roadmap_tasks.due ASC`
-  const checkins = await sql`SELECT * FROM checkins WHERE client_slug = ${slug} ORDER BY created_at DESC LIMIT 10`
+  const checkins = await sql`SELECT id, client_slug, week_start::text AS week_start, rating, wins, challenges, numbers FROM checkins WHERE client_slug = ${slug} ORDER BY created_at DESC LIMIT 10`
   const socialTicks = await sql`SELECT item_type, item_id, done FROM social_ticks WHERE client_slug = ${slug}`
 
   // Build a lean data object — only pass what Portal actually uses
