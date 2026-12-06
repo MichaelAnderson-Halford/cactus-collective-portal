@@ -40,7 +40,7 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
         justifyContent: 'space-between',
         padding: 'clamp(40px,6vw,72px)',
       }}>
-        <div style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 13, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#a2c202' }}>Cactus Collective</div>
+        <img src="/img/ChatGPT%20Image%206%20Dec%202026%2C%2015_37_36.png" alt="Cactus Collective" style={{ height: 48, width: 'auto', display: 'block' }} />
 
         <div>
           <p style={{
