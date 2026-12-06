@@ -40,10 +40,7 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
         justifyContent: 'space-between',
         padding: 'clamp(40px,6vw,72px)',
       }}>
-        <div>
-          <span style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#a2c202' }}>Cactus</span>
-          <span style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(244,239,229,0.6)', marginLeft: 6 }}>Collective</span>
-        </div>
+        <img src="/img/Cactus%20Collective%20-%20square%20logo.png" alt="Cactus Collective" style={{ height: 48, width: 'auto', display: 'block' }} />
 
         <div>
           <p style={{
