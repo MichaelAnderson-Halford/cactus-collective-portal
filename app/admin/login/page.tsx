@@ -80,6 +80,7 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
         padding: 'clamp(40px,6vw,72px)',
       }}>
         <div style={{ width: '100%', maxWidth: 380 }}>
+          <img src="/img/logo.png" alt="Cactus Collective" style={{ height: 48, width: 'auto', display: 'block', marginBottom: 48 }} />
           {sent ? (
             <>
               <div style={{
@@ -136,12 +137,9 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
                 </button>
               </form>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 20 }}>
-                <img src="/img/logo.png" alt="Cactus Collective" style={{ height: 28, width: 'auto' }} />
-                <p style={{ color: '#b0b8b2', fontSize: 11, margin: 0, fontFamily: 'IBM Plex Mono, monospace', letterSpacing: '0.06em' }}>
-                  Team access only
-                </p>
-              </div>
+                  <p style={{ color: '#b0b8b2', fontSize: 11, marginTop: 18, textAlign: 'center', fontFamily: 'IBM Plex Mono, monospace', letterSpacing: '0.06em' }}>
+                Cactus Collective team only
+              </p>
             </>
           )}
         </div>
