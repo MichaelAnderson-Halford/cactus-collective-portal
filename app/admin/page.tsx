@@ -40,8 +40,8 @@ export default async function AdminPage() {
 
         <div style={{ display: 'grid', gap: 12 }}>
           {clients.map((c: any) => (
-            <a key={c.slug} href={`/roadmaps/${c.slug}`}
-              style={{ background: '#fff', borderRadius: 12, padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', textDecoration: 'none', color: 'inherit', border: '2px solid #e8ebe4' }}
+            <div key={c.slug}
+              style={{ background: '#fff', borderRadius: 12, padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '2px solid #e8ebe4' }}
             >
               <div>
                 <div style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 18, textTransform: 'uppercase' }}>{c.name}</div>
@@ -49,13 +49,16 @@ export default async function AdminPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ color: '#93a296', fontSize: 13 }}>{c.email}</span>
-                <a href={`/admin/clients/${c.slug}`} onClick={e => e.stopPropagation()}
+                <a href={`/admin/clients/${c.slug}`}
                   style={{ background: '#f4efe5', color: '#183a2b', fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, border: '1.5px solid #d8dbd4', textDecoration: 'none' }}>
                   Setup
                 </a>
-                <span style={{ background: '#a2c202', color: '#183a2b', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999 }}>View portal →</span>
+                <a href={`/roadmaps/${c.slug}`}
+                  style={{ background: '#a2c202', color: '#183a2b', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, textDecoration: 'none' }}>
+                  View portal →
+                </a>
               </div>
-            </a>
+            </div>
           ))}
         </div>
       </div>
