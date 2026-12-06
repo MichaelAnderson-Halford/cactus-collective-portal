@@ -40,7 +40,10 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
         justifyContent: 'space-between',
         padding: 'clamp(40px,6vw,72px)',
       }}>
-        <img src="/img/logo.png" alt="Cactus Collective" style={{ height: 40, width: 'auto', display: 'block', filter: 'brightness(0) invert(1)' }} />
+        <div>
+          <span style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#a2c202' }}>Cactus</span>
+          <span style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(244,239,229,0.6)', marginLeft: 6 }}>Collective</span>
+        </div>
 
         <div>
           <p style={{
@@ -78,7 +81,7 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
         padding: 'clamp(40px,6vw,72px)',
       }}>
         <div style={{ width: '100%', maxWidth: 380 }}>
-          <img src="/img/logo.png" alt="Cactus Collective" style={{ height: 48, width: 'auto', display: 'block', marginBottom: 48 }} />
+          <img src="/img/logo.png" alt="Cactus Collective" style={{ height: 56, width: 'auto', display: 'block', marginBottom: 40 }} />
           {sent ? (
             <>
               <div style={{
