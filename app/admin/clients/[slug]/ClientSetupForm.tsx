@@ -134,6 +134,21 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
   const [noteBody,     setNoteBody]     = useState((d.note?.body || []).join('\n\n'))
   const [noteSignoff,  setNoteSignoff]  = useState(d.note?.signoff || '')
 
+  // Photo upload
+  const [photoUploading, setPhotoUploading] = useState(false)
+  const [photoPath,      setPhotoPath]      = useState<string>(d.hero?.photo || '')
+
+  async function uploadPhoto(file: File) {
+    setPhotoUploading(true)
+    const form = new FormData()
+    form.append('photo', file)
+    form.append('slug', slug)
+    const res  = await fetch('/api/admin/upload-photo', { method: 'POST', body: form })
+    const json = await res.json()
+    if (json.ok) setPhotoPath(json.path)
+    setPhotoUploading(false)
+  }
+
   // Save state
   const [saving,  setSaving]  = useState(false)
   const [saved,   setSaved]   = useState(false)
@@ -198,6 +213,24 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
 
   return (
     <div>
+      {/* Hero photo */}
+      <Section title="Client photo">
+        <p style={{ color: '#6a7f71', fontSize: 13, marginBottom: 16, marginTop: -8 }}>Shows in the green banner at the top of the client's portal. JPG or PNG, max 5MB.</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          {photoPath && (
+            <img src={`/img/${photoPath}`} alt="Client photo" style={{ width: 80, height: 80, borderRadius: 10, objectFit: 'cover', border: '2px solid #e8ebe4' }} />
+          )}
+          <div>
+            <label style={{ display: 'inline-block', background: '#183a2b', color: '#a2c202', padding: '10px 20px', borderRadius: 8, cursor: photoUploading ? 'wait' : 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'Archivo Black, sans-serif', textTransform: 'uppercase', letterSpacing: '0.04em', opacity: photoUploading ? 0.6 : 1 }}>
+              {photoUploading ? 'Uploading…' : photoPath ? 'Replace photo' : 'Upload photo'}
+              <input type="file" accept="image/*" style={{ display: 'none' }} disabled={photoUploading}
+                onChange={e => { const f = e.target.files?.[0]; if (f) uploadPhoto(f) }} />
+            </label>
+            {photoPath && <p style={{ fontSize: 12, color: '#93a296', marginTop: 8 }}>Saved: {photoPath}</p>}
+          </div>
+        </div>
+      </Section>
+
       {/* Basics */}
       <Section title="Programme basics">
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
