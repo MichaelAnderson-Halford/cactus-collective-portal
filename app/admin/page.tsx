@@ -47,8 +47,12 @@ export default async function AdminPage() {
                 <div style={{ fontFamily: 'Archivo Black, sans-serif', fontSize: 18, textTransform: 'uppercase' }}>{c.name}</div>
                 <div style={{ color: '#6a7f71', fontSize: 14, marginTop: 2 }}>{c.business}</div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ color: '#93a296', fontSize: 13 }}>{c.email}</span>
+                <a href={`/admin/clients/${c.slug}`} onClick={e => e.stopPropagation()}
+                  style={{ background: '#f4efe5', color: '#183a2b', fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, border: '1.5px solid #d8dbd4', textDecoration: 'none' }}>
+                  Setup
+                </a>
                 <span style={{ background: '#a2c202', color: '#183a2b', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999 }}>View portal →</span>
               </div>
             </a>
