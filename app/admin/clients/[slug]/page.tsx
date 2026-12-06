@@ -1,9 +1,10 @@
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
-import { notFound } from 'next/navigation'
+import { redirect, notFound } from 'next/navigation'
 import sql from '@/lib/db'
 import { SESSION_COOKIE } from '@/lib/auth'
 import ClientSetupForm from './ClientSetupForm'
+
+export const dynamic = 'force-dynamic'
 
 async function getSession() {
   const token = cookies().get(SESSION_COOKIE)?.value
