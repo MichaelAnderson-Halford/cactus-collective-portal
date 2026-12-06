@@ -40,7 +40,7 @@ export default function AdminLogin({ searchParams }: { searchParams: { error?: s
         justifyContent: 'space-between',
         padding: 'clamp(40px,6vw,72px)',
       }}>
-        <img src="/img/Cactus%20Collective%20-%20square%20logo.png" alt="Cactus Collective" style={{ height: 48, width: 'auto', display: 'block' }} />
+        <img src="/img/Cactus%20Collective%20-%20square%20logo.png" alt="Cactus Collective" style={{ height: 48, width: 'auto', display: 'block', mixBlendMode: 'screen' }} />
 
         <div>
           <p style={{
