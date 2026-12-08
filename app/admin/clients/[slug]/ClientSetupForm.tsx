@@ -134,6 +134,23 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
   const [noteBody,     setNoteBody]     = useState((d.note?.body || []).join('\n\n'))
   const [noteSignoff,  setNoteSignoff]  = useState(d.note?.signoff || '')
 
+  // CSV upload
+  const [csvUploading, setCsvUploading] = useState(false)
+  const [csvResult,    setCsvResult]    = useState<{ tasks: number; metrics: number; socialWeeks: number; reels: number; keyDates: number } | null>(null)
+  const [csvError,     setCsvError]     = useState('')
+
+  async function uploadCSV(file: File) {
+    setCsvUploading(true); setCsvResult(null); setCsvError('')
+    const form = new FormData()
+    form.append('file', file)
+    form.append('slug', slug)
+    const res  = await fetch('/api/admin/upload-csv', { method: 'POST', body: form })
+    const json = await res.json()
+    setCsvUploading(false)
+    if (json.ok) { setCsvResult(json.imported); window.location.reload() }
+    else setCsvError(json.error || 'Upload failed')
+  }
+
   // Photo upload
   const [photoUploading, setPhotoUploading] = useState(false)
   const [photoPath,      setPhotoPath]      = useState<string>(d.hero?.photo || '')
@@ -213,6 +230,26 @@ export default function ClientSetupForm({ slug, data }: { slug: string; data: an
 
   return (
     <div>
+      {/* CSV upload */}
+      <Section title="Upload from CSV">
+        <p style={{ color: '#6a7f71', fontSize: 13, marginBottom: 16, marginTop: -8 }}>
+          Upload Ben's portal setup spreadsheet to populate the whole form at once. Existing data is preserved for anything not in the CSV.
+        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <label style={{ display: 'inline-block', background: '#183a2b', color: '#a2c202', padding: '12px 22px', borderRadius: 10, cursor: csvUploading ? 'wait' : 'pointer', fontSize: 14, fontWeight: 700, fontFamily: 'Archivo Black, sans-serif', textTransform: 'uppercase', letterSpacing: '0.04em', opacity: csvUploading ? 0.6 : 1 }}>
+            {csvUploading ? 'Uploading…' : 'Upload setup CSV'}
+            <input type="file" accept=".csv,text/csv" style={{ display: 'none' }} disabled={csvUploading}
+              onChange={e => { const f = e.target.files?.[0]; if (f) uploadCSV(f) }} />
+          </label>
+          {csvResult && (
+            <div style={{ background: '#eef6e2', border: '1.5px solid #b6dca0', borderRadius: 10, padding: '10px 16px', fontSize: 13, color: '#2a6016' }}>
+              ✓ Imported — <b>{csvResult.tasks}</b> tasks · <b>{csvResult.metrics}</b> metrics · <b>{csvResult.socialWeeks}</b> social weeks · <b>{csvResult.reels}</b> reels · <b>{csvResult.keyDates}</b> key dates
+            </div>
+          )}
+          {csvError && <p style={{ color: '#fb2480', fontSize: 13, margin: 0 }}>{csvError}</p>}
+        </div>
+      </Section>
+
       {/* Hero photo */}
       <Section title="Client photo">
         <p style={{ color: '#6a7f71', fontSize: 13, marginBottom: 16, marginTop: -8 }}>Shows in the green banner at the top of the client's portal. JPG or PNG, max 5MB.</p>
