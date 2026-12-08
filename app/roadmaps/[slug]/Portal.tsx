@@ -593,7 +593,7 @@ export default function Portal({ data, tasks, checkins, slug, socialTicks, isAdm
                 { bg: '#fff',         text: 'var(--forest)', border: '2px solid var(--forest)' },
               ][colIdx] ?? { bg: 'var(--forest)', text: 'var(--sand)' }
               let colTasks = taskList.filter(t => +t.project === projNum)
-                .sort((a, b) => (a.due || a.week || '').localeCompare(b.due || b.week || ''))
+                .sort((a, b) => String(a.due || a.week || '').localeCompare(String(b.due || b.week || '')))
               if (weekFilter === 'this') {
                 colTasks = colTasks.filter(t => t.week && t.week >= weekStartStr && t.week <= weekEndStr)
               }
