@@ -13,10 +13,11 @@ type Post = {
 }
 
 type Week = {
-  week: string
-  dates: { from: string; to: string; label: string }
-  phase: string; pillar: string; focus: string; thread: string
-  servesProject: number; caseStudy: boolean
+  week: string | number
+  start?: string
+  dates?: { from: string; to: string; label: string }
+  phase?: string; pillar?: string; focus?: string; thread?: string
+  servesProject?: number; caseStudy?: boolean
   posts: Post[]
 }
 
