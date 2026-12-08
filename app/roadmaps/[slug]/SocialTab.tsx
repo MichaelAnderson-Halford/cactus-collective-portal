@@ -104,18 +104,26 @@ export default function SocialTab({
 
   const isDone = (type: 'post' | 'reel', id: string) => !!ticks[`${type}:${id}`]
 
-  const monthsSet = Array.from(new Set(weeks.map(w => w.week.slice(0, 7)))).sort()
+  // `week` can be a date string (YYYY-MM-DD) or a week number (from CSV import)
+  // `start` is always a date string when available; use that for grouping
+  function weekKey(w: any): string {
+    const s = w.start || w.week
+    if (typeof s === 'string' && s.match(/^\d{4}-\d{2}-\d{2}/)) return s.slice(0, 7)
+    return 'all'
+  }
+
+  const monthsSet = Array.from(new Set(weeks.map(weekKey))).sort()
   const currentMonth = today.slice(0, 7)
   const initMonth = monthsSet.includes(currentMonth) ? currentMonth : (monthsSet[0] || currentMonth)
   const [selMonth, setSelMonth] = useState(initMonth)
 
-  const monthWeeks  = weeks.filter(w => w.week.slice(0, 7) === selMonth)
+  const monthWeeks  = weeks.filter(w => weekKey(w) === selMonth)
   const monthReels  = reelBank.find(r => r.month === selMonth)
   const [expandedWeeks, setExpandedWeeks] = useState<Set<string>>(new Set())
   function toggleWeek(wk: string) { setExpandedWeeks(prev => { const s = new Set(prev); s.has(wk) ? s.delete(wk) : s.add(wk); return s }) }
 
   function monthCounts(m: string) {
-    const mw = weeks.filter(w => w.week.slice(0, 7) === m)
+    const mw = weeks.filter(w => weekKey(w) === m)
     const posts = mw.flatMap(w => w.posts.filter(p => !p.rest))
     const done  = posts.filter(p => isDone('post', `${p.date}-${p.day}`)).length
     return { done, total: posts.length }
