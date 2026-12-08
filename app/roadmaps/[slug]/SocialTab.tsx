@@ -148,7 +148,7 @@ export default function SocialTab({
   }
 
   function weekNo(w: Week) {
-    const all = [...weeks].sort((a, b) => a.week.localeCompare(b.week))
+    const all = [...weeks].sort((a, b) => String(a.week || a.start || '').localeCompare(String(b.week || b.start || '')))
     return all.findIndex(x => x.week === w.week) + 1
   }
 
