@@ -6,10 +6,12 @@ import { toggleSocialTick } from '@/lib/actions/social'
 type Tick = { item_type: 'post' | 'reel'; item_id: string; done: boolean }
 
 type Post = {
-  day: string; date: string; dateLabel: string; dateNote?: string
-  rest?: boolean; time?: string; job: string; format: string
-  angle: string; prompts: string[]; hookFormula: string
-  hookDirection: string; cta: string
+  day?: string; date?: string; dateLabel?: string; dateNote?: string
+  rest?: boolean; time?: string; job?: string; format?: string
+  angle?: string; prompts?: string[]; hookFormula?: string
+  hookDirection?: string; cta?: string
+  // CSV-imported posts use caption + type instead of the full JSON format
+  caption?: string; type?: string
 }
 
 type Week = {
@@ -238,13 +240,16 @@ export default function SocialTab({
                 {w.thread && <p style={{ color: 'var(--f80)', margin: '0 0 16px' }}>{w.thread}</p>}
 
                 <div style={{ display: 'grid', gap: 12 }}>
-                  {w.posts.map((p, pi) => {
-                    const pid   = `${p.date}-${p.day}`
+                  {(w.posts || []).map((p, pi) => {
+                    const pid   = `${p.date || pi}-${p.day || pi}`
                     const state = p.rest ? 'rest' : postState(p)
                     const done  = isDone('post', pid)
                     const isSav = !!saving[`post:${pid}`]
                     const isErr = !!error[`post:${pid}`]
-                    const copyText = `${p.angle}\n\n${p.prompts.map((pr, i) => `${i + 1}. ${pr}`).join('\n')}`
+                    // CSV posts have `caption` only; JSON posts have `angle` + `prompts`
+                    const copyText = p.caption
+                      ? p.caption
+                      : `${p.angle || ''}\n\n${(p.prompts || []).map((pr: string, i: number) => `${i + 1}. ${pr}`).join('\n')}`
                     const stateColour = {
                       today:    { bg: 'rgba(162,194,2,0.12)', border: '2px solid var(--lime)' },
                       done:     { bg: 'rgba(162,194,2,0.06)', border: '1px solid var(--f10)' },
@@ -275,10 +280,10 @@ export default function SocialTab({
                             ) : (
                               <>
                                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-                                  <span className="chip st-proposed">{p.day} · {p.job}</span>
-                                  <span className="lab">{p.format}</span>
+                                  {(p.day || p.type) && <span className="chip st-proposed">{[p.day, p.job].filter(Boolean).join(' · ') || p.type}</span>}
+                                  {p.format && <span className="lab">{p.format}</span>}
                                 </div>
-                                <p style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.4, margin: '0 0 12px', textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--f65)' : undefined }}>{p.angle}</p>
+                                <p style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.4, margin: '0 0 12px', textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--f65)' : undefined }}>{p.angle || p.caption}</p>
                                 {p.prompts?.length > 0 && (
                                   <div style={{ display: 'grid', gap: 8, margin: '0 0 14px' }}>
                                     {p.prompts.map((pr, i) => (
@@ -289,7 +294,7 @@ export default function SocialTab({
                                     ))}
                                   </div>
                                 )}
-                                <button type="button" className="btn ghost sm" style={{ marginTop: 14 }} onClick={() => copyToClipboard(copyText)}>Copy angle + prompts</button>
+                                <button type="button" className="btn ghost sm" style={{ marginTop: 14 }} onClick={() => copyToClipboard(copyText)}>Copy {p.caption ? 'post idea' : 'angle + prompts'}</button>
                                 {isErr && <span style={{ fontSize: 12, color: 'var(--pink)', marginLeft: 10 }}>Couldn&apos;t save that</span>}
                               </>
                             )}
