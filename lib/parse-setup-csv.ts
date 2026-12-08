@@ -203,12 +203,13 @@ export function parseSetupCSV(csvText: string) {
     }
   }
 
-  // Convert weekMap to weeks array
+  // Convert weekMap to weeks array — use `start` date as the `week` field so the portal
+  // treats it the same as JSON-uploaded data (which uses a date string, not a week number)
   const weekNums = Object.keys(weekMap).map(Number).sort((a, b) => a - b)
   result.social.weeks = weekNums.map(n => ({
-    week:  n,
+    week:  weekMap[n].start || String(n),   // date string when available, fallback to "1","2"…
     focus: weekMap[n].focus,
-    start: (weekMap[n] as any).start || '',
+    start: weekMap[n].start || '',
     posts: weekMap[n].posts,
   }))
 
