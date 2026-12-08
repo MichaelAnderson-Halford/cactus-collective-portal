@@ -145,6 +145,7 @@ export default function SocialTab({
 
   function postState(p: Post): 'today' | 'done' | 'missed' | 'upcoming' {
     if (isDone('post', `${p.date}-${p.day}`)) return 'done'
+    if (!p.date) return 'upcoming'
     if (p.date === today) return 'today'
     if (p.date < today)   return 'missed'
     return 'upcoming'
@@ -284,9 +285,9 @@ export default function SocialTab({
                                   {p.format && <span className="lab">{p.format}</span>}
                                 </div>
                                 <p style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.4, margin: '0 0 12px', textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--f65)' : undefined }}>{p.angle || p.caption}</p>
-                                {p.prompts?.length > 0 && (
+                                {(p.prompts?.length ?? 0) > 0 && (
                                   <div style={{ display: 'grid', gap: 8, margin: '0 0 14px' }}>
-                                    {p.prompts.map((pr, i) => (
+                                    {(p.prompts || []).map((pr, i) => (
                                       <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                                         <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--lime)', background: 'var(--forest)', borderRadius: 4, padding: '3px 6px', flexShrink: 0 }}>{i + 1}</span>
                                         <span style={{ fontSize: 14, color: 'var(--f80)', lineHeight: 1.5 }}>{pr}</span>
