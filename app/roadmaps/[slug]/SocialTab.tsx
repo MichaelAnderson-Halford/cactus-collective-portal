@@ -218,15 +218,16 @@ export default function SocialTab({
 
         <div style={{ display: 'grid', gap: 10, marginBottom: 40 }}>
           {monthWeeks.map(w => {
-            const isThisWeek = w.week >= weekStart && w.week <= weekEnd
+            const wKey = String(w.week)
+            const isThisWeek = wKey >= weekStart && wKey <= weekEnd
             const wPosts  = w.posts.filter(p => !p.rest)
             const wDone   = wPosts.filter(p => isDone('post', `${p.date}-${p.day}`)).length
-            const isExpanded = expandedWeeks.has(w.week)
+            const isExpanded = expandedWeeks.has(wKey)
             return (
-              <div key={w.week} className="box" style={{ padding: 0, overflow: 'hidden' }}>
+              <div key={wKey} className="box" style={{ padding: 0, overflow: 'hidden' }}>
                 {/* Week header — click to expand/collapse, starts collapsed */}
-                <button type="button" onClick={() => toggleWeek(w.week)} style={{ width: '100%', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '14px 18px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
-                  <h3 style={{ margin: 0, fontSize: 'clamp(15px,1.6vw,18px)' }}>Week {weekNo(w)} · {w.dates.label}</h3>
+                <button type="button" onClick={() => toggleWeek(wKey)} style={{ width: '100%', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '14px 18px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
+                  <h3 style={{ margin: 0, fontSize: 'clamp(15px,1.6vw,18px)' }}>Week {weekNo(w)} · {w.dates?.label || w.focus || wKey}</h3>
                   {isThisWeek && <span className="chip st-agreed">This week</span>}
                   <span className="lab" style={{ marginLeft: 'auto' }}>{wDone} of {wPosts.length} posted</span>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--f65)' }}>{isExpanded ? '↑' : '↓'}</span>
